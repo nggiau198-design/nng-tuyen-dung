@@ -1,0 +1,179 @@
+@inject AppDbContext Db
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var userId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : 0;
+    var pending = isAdmin ? Db.Applications.Count(a => a.Status == ApplicationStatus.Pending) : 0;
+    var unansweredCount = isAdmin ? Db.ChatQuestions.Count(q => !q.IsResolved) : 0;
+    // Admin: tasks waiting for approval. Staff: own tasks still to do.
+    var taskBadge = isAdmin
+        ? Db.WorkTasks.Count(t => t.Status == WorkStatus.Review)
+        : Db.WorkTasks.Count(t => t.AssigneeId == userId && (t.Status == WorkStatus.Todo || t.Status == WorkStatus.InProgress));
+    var userName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity?.Name ?? "admin";
+    // Interviews still to happen today (staff: the ones they run)
+    var todayEnd = DateTime.Today.AddDays(1);
+    var interviewBadge = Db.Interviews.Count(i => i.Status == InterviewStatus.Scheduled && i.StartAt >= DateTime.Now.AddHours(-1) && i.StartAt < todayEnd
+        && (isAdmin || i.InterviewerId == userId));
+    var hasInterviews = isAdmin || Db.Interviews.Any(i => i.InterviewerId == userId);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] — Quản trị NNG</title>
+    <partial name="_ThemeHead" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="admin-body">
+    <div class="aurora aurora-dim" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <aside class="admin-side" id="adminSide">
+        <a class="brand" asp-area="Admin" asp-controller="@(isAdmin ? "Dashboard" : "Tasks")" asp-action="Index">
+            <span class="brand-mark">N</span>
+            <span>Quản trị <span class="text-grad">NNG</span></span>
+        </a>
+
+        <nav class="side-nav">
+            @if (isAdmin)
+            {
+                <p class="side-label">Quản lý</p>
+                <a class="side-link @(controller == "Dashboard" ? "active" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <i class="fas fa-gauge-high"></i><span>Tổng quan</span>
+                </a>
+                <a class="side-link @(controller == "Jobs" ? "active" : "")" asp-area="Admin" asp-controller="Jobs" asp-action="Index">
+                    <i class="fas fa-briefcase"></i><span>Việc làm</span>
+                </a>
+                <a class="side-link @(controller == "News" ? "active" : "")" asp-area="Admin" asp-controller="News" asp-action="Index">
+                    <i class="fas fa-newspaper"></i><span>Tin tức</span>
+                </a>
+                <a class="side-link @(controller == "Applications" ? "active" : "")" asp-area="Admin" asp-controller="Applications" asp-action="Index">
+                    <i class="fas fa-file-lines"></i><span>Hồ sơ ứng tuyển</span>
+                    @if (pending > 0)
+                    {
+                        <span class="side-badge" title="@pending hồ sơ chờ xét">@pending</span>
+                    }
+                </a>
+                <a class="side-link @(controller == "Interviews" ? "active" : "")" asp-area="Admin" asp-controller="Interviews" asp-action="Index">
+                    <i class="fas fa-calendar-days"></i><span>Lịch phỏng vấn</span>
+                    @if (interviewBadge > 0)
+                    {
+                        <span class="side-badge" style="background:var(--cyan)" title="@interviewBadge buổi phỏng vấn còn lại hôm nay">@interviewBadge</span>
+                    }
+                </a>
+                <a class="side-link @(controller is "HomeContent" or "Slides" ? "active" : "")" asp-area="Admin" asp-controller="HomeContent" asp-action="Index">
+                    <i class="fas fa-house"></i><span>Trang chủ</span>
+                </a>
+                <a class="side-link @(controller == "Faq" ? "active" : "")" asp-area="Admin" asp-controller="Faq" asp-action="Index">
+                    <i class="fas fa-comments"></i><span>Hỏi đáp (chatbox)</span>
+                    @if (unansweredCount > 0)
+                    {
+                        <span class="side-badge" style="background:var(--amber-soft);color:#1a1205" title="@unansweredCount câu chatbox chưa trả lời được">@unansweredCount</span>
+                    }
+                </a>
+
+                <p class="side-label mt-3">Đội ngũ</p>
+                <a class="side-link @(controller == "Tasks" ? "active" : "")" asp-area="Admin" asp-controller="Tasks" asp-action="Index">
+                    <i class="fas fa-list-check"></i><span>Công việc</span>
+                    @if (taskBadge > 0)
+                    {
+                        <span class="side-badge" style="background:var(--violet)" title="@taskBadge việc chờ duyệt">@taskBadge</span>
+                    }
+                </a>
+                <a class="side-link @(controller == "Kpi" ? "active" : "")" asp-area="Admin" asp-controller="Kpi" asp-action="Index">
+                    <i class="fas fa-chart-simple"></i><span>KPI nhân viên</span>
+                </a>
+                <a class="side-link @(controller == "Users" ? "active" : "")" asp-area="Admin" asp-controller="Users" asp-action="Index">
+                    <i class="fas fa-users-gear"></i><span>Tài khoản</span>
+                </a>
+            }
+            else
+            {
+                <p class="side-label">Của tôi</p>
+                <a class="side-link @(controller == "Tasks" ? "active" : "")" asp-area="Admin" asp-controller="Tasks" asp-action="Index">
+                    <i class="fas fa-list-check"></i><span>Việc của tôi</span>
+                    @if (taskBadge > 0)
+                    {
+                        <span class="side-badge" style="background:var(--violet)" title="@taskBadge việc cần làm">@taskBadge</span>
+                    }
+                </a>
+                <a class="side-link @(controller == "Kpi" ? "active" : "")" asp-area="Admin" asp-controller="Kpi" asp-action="Person">
+                    <i class="fas fa-chart-simple"></i><span>KPI của tôi</span>
+                </a>
+                @if (hasInterviews)
+                {
+                    <a class="side-link @(controller == "Interviews" ? "active" : "")" asp-area="Admin" asp-controller="Interviews" asp-action="Index">
+                        <i class="fas fa-calendar-days"></i><span>Lịch phỏng vấn</span>
+                        @if (interviewBadge > 0)
+                        {
+                            <span class="side-badge" style="background:var(--cyan)" title="@interviewBadge buổi phỏng vấn hôm nay">@interviewBadge</span>
+                        }
+                    </a>
+                }
+            }
+        </nav>
+
+        <div class="side-foot">
+            <div class="side-theme">
+                <span class="side-label m-0">Giao diện</span>
+                <partial name="_ThemeControls" model="@("up")" />
+            </div>
+            <a class="side-link" href="/" target="_blank" rel="noopener">
+                <i class="fas fa-arrow-up-right-from-square"></i><span>Xem website</span>
+            </a>
+            <a class="side-link @(controller == "Account" ? "active" : "")" asp-area="Admin" asp-controller="Account" asp-action="ChangePassword">
+                <i class="fas fa-key"></i><span>Đổi mật khẩu</span>
+            </a>
+            <div class="side-user">
+                <span class="avatar">@userName.Substring(0, 1).ToUpper()</span>
+                <span class="flex-grow-1 min-w-0">
+                    <span class="d-block text-white fw-semibold text-truncate">@userName</span>
+                    <span class="d-block small text-muted">@(isAdmin ? "Quản trị viên" : "Nhân viên")</span>
+                </span>
+                <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="icon-btn" title="Đăng xuất" aria-label="Đăng xuất"><i class="fas fa-right-from-bracket"></i></button>
+                </form>
+            </div>
+        </div>
+    </aside>
+    <div class="side-backdrop" data-side-close></div>
+
+    <div class="admin-main">
+        <header class="admin-top">
+            <button type="button" class="icon-btn d-lg-none" data-side-toggle aria-label="Mở menu"><i class="fas fa-bars"></i></button>
+            <div class="min-w-0">
+                @if (ViewData["Crumb"] != null)
+                {
+                    <div class="crumb">@Html.Raw(ViewData["Crumb"])</div>
+                }
+                <h1 class="admin-title">@ViewData["Title"]</h1>
+            </div>
+            <div class="admin-actions">
+                @await RenderSectionAsync("Actions", required: false)
+            </div>
+        </header>
+
+        <partial name="_Toasts" />
+
+        <main class="admin-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

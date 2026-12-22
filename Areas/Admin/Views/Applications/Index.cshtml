@@ -1,0 +1,164 @@
+@model List<JobApplication>
+@inject WebApplication1.Services.UploadStorage Storage
+@{
+    ViewData["Title"] = "Hồ sơ ứng tuyển";
+    ViewData["Crumb"] = "Quản lý";
+    var jobs = (List<Job>)ViewBag.Jobs;
+    var counts = (Dictionary<string, int>)ViewBag.StatusCounts;
+    int? jobId = ViewBag.JobId;
+    string? status = ViewBag.Status;
+    string? q = ViewBag.Query;
+    int? minRating = ViewBag.MinRating;
+    var nextInterviews = (Dictionary<int, (int Id, DateTime StartAt)>)ViewBag.NextInterviews;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var ratingFilters = new (int? Value, string Label)[] { (null, "Mọi đánh giá"), (5, "★★★★★"), (4, "Từ 4 sao"), (3, "Từ 3 sao"), (0, "Chưa đánh giá") };
+}
+
+@section Actions {
+    <a asp-action="Export" asp-route-jobId="@jobId" asp-route-status="@status" asp-route-q="@q" asp-route-minRating="@minRating"
+       class="btn-glow btn-sm-pill" data-export><i class="fas fa-file-excel"></i> Xuất Excel (@Model.Count)</a>
+}
+
+@* Token for the star / note saves done from JavaScript *@
+<form id="ajaxToken" class="d-none">@Html.AntiForgeryToken()</form>
+
+<div class="status-tabs mb-3" data-reveal>
+    <a asp-action="Index" asp-route-jobId="@jobId" asp-route-q="@q" asp-route-minRating="@minRating" class="status-tab @(string.IsNullOrEmpty(status) ? "active" : "")">
+        Tất cả <span>@counts.Values.Sum()</span>
+    </a>
+    @foreach (var s in ApplicationStatus.All)
+    {
+        <a asp-action="Index" asp-route-status="@s" asp-route-jobId="@jobId" asp-route-q="@q" asp-route-minRating="@minRating" class="status-tab @(status == s ? "active" : "")">
+            @s <span>@counts.GetValueOrDefault(s)</span>
+        </a>
+    }
+</div>
+
+<section class="panel p-0" data-reveal>
+    <div class="panel-head">
+        <form method="get" class="d-flex flex-wrap gap-2 flex-grow-1">
+            <input type="hidden" name="status" value="@status" />
+            <div class="search-mini">
+                <i class="fas fa-magnifying-glass"></i>
+                <input name="q" value="@q" class="form-control" placeholder="Tên, email, số điện thoại, ghi chú..." />
+            </div>
+            <select name="jobId" class="form-select select-mini" onchange="this.form.submit()" aria-label="Vị trí">
+                <option value="">Tất cả vị trí</option>
+                @foreach (var j in jobs)
+                {
+                    <option value="@j.Id" selected="@(jobId == j.Id)">@j.Title</option>
+                }
+            </select>
+            <select name="minRating" class="form-select select-mini" onchange="this.form.submit()" aria-label="Đánh giá">
+                @foreach (var r in ratingFilters)
+                {
+                    <option value="@(r.Value?.ToString() ?? "")" selected="@(minRating == r.Value)">@r.Label</option>
+                }
+            </select>
+        </form>
+        <span class="text-muted small">@Model.Count hồ sơ</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state py-5">
+            <div class="empty-icon ic-green"><i class="fas fa-inbox"></i></div>
+            <h5>Không có hồ sơ nào</h5>
+            <p class="mb-0">Thử bỏ bớt bộ lọc.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Ứng viên</th>
+                        <th>Vị trí</th>
+                        <th>Ngày nộp</th>
+                        <th>Đánh giá</th>
+                        <th>CV</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        var hasCv = Storage.ResolveCv(a.CvFilePath) != null;
+                        <tr data-app="@a.Id">
+                            <td>
+                                <div class="cell-title">@a.FullName</div>
+                                <div class="cell-sub">
+                                    <a href="mailto:@a.Email">@a.Email</a>
+                                    @if (!string.IsNullOrEmpty(a.Phone))
+                                    {
+                                        <span> · <a href="tel:@a.Phone">@a.Phone</a></span>
+                                    }
+                                </div>
+                                <button type="button" class="note-preview @(string.IsNullOrEmpty(a.Note) ? "is-empty" : "")" data-note-edit
+                                        data-url="@Url.Action("SaveNote", new { id = a.Id })" data-name="@a.FullName" data-note="@a.Note">
+                                    <i class="far fa-note-sticky"></i><span>@(string.IsNullOrEmpty(a.Note) ? "Thêm ghi chú" : a.Note)</span>
+                                </button>
+                                @if (nextInterviews.TryGetValue(a.Id, out var next))
+                                {
+                                    <div><a asp-controller="Interviews" asp-action="Detail" asp-route-id="@next.Id" class="chip chip-violet iv-next"><i class="far fa-calendar-check"></i>PV @next.StartAt.ToString("HH:mm dd/MM")</a></div>
+                                }
+                            </td>
+                            <td>@(a.Job?.Title ?? "—")</td>
+                            <td class="text-nowrap">@a.AppliedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div class="stars" data-rate data-url="@Url.Action("Rate", new { id = a.Id })" data-value="@a.Rating" role="radiogroup" aria-label="Đánh giá @a.FullName">
+                                    @for (var s = 1; s <= 5; s++)
+                                    {
+                                        <button type="button" class="@(s <= a.Rating ? "on" : "")" data-star="@s" aria-label="@s sao" title="@s sao"><i class="fas fa-star"></i></button>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                @if (hasCv)
+                                {
+                                    <a asp-action="Cv" asp-route-id="@a.Id" class="chip chip-violet"><i class="fas fa-download"></i>Tải CV</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Không có</span>
+                                }
+                            </td>
+                            <td>
+                                <form method="post" asp-action="UpdateStatus" asp-route-id="@a.Id" asp-route-returnUrl="@returnUrl">
+                                    <select name="status" class="form-select select-mini status-select" data-status="@a.Status" onchange="this.form.submit()" aria-label="Trạng thái">
+                                        @foreach (var s in ApplicationStatus.All)
+                                        {
+                                            <option selected="@(a.Status == s)">@s</option>
+                                        }
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-controller="Interviews" asp-action="Create" asp-route-applicationId="@a.Id" class="icon-btn" title="Đặt lịch phỏng vấn" aria-label="Đặt lịch phỏng vấn @a.FullName"><i class="fas fa-calendar-plus"></i></a>
+                                <form method="post" asp-action="Delete" asp-route-id="@a.Id" asp-route-returnUrl="@returnUrl" class="d-inline"
+                                      data-confirm="Xóa hồ sơ của @a.FullName? File CV cũng sẽ bị xóa.">
+                                    <button type="submit" class="icon-btn danger" title="Xóa"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<dialog class="confirm-dialog note-dialog" id="noteDialog">
+    <form method="dialog" class="m-0">
+        <h3 class="mb-1"><i class="far fa-note-sticky me-2" style="color:var(--violet-soft)"></i>Ghi chú</h3>
+        <p class="mb-3 small" data-note-for></p>
+        <textarea class="form-control mb-1" rows="5" maxlength="2000" placeholder="VD: Phỏng vấn tốt, kỹ năng giao tiếp ổn, hẹn vòng 2 thứ Sáu..."></textarea>
+        <div class="form-hint mb-3">Chỉ quản trị viên thấy ghi chú này.</div>
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn-ghost btn-sm-pill" value="cancel">Hủy</button>
+            <button type="button" class="btn-glow btn-sm-pill" value="save"><i class="fas fa-check"></i> Lưu</button>
+        </div>
+    </form>
+</dialog>

@@ -1,0 +1,162 @@
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = isAdmin ? "Lịch phỏng vấn" : "Lịch phỏng vấn của tôi";
+    ViewData["Crumb"] = isAdmin ? "Quản lý" : "Của tôi";
+    var people = (List<AdminUser>)ViewBag.People;
+    var upcoming = (List<Interview>)ViewBag.Upcoming;
+    var needsResult = (List<Interview>)ViewBag.NeedsResult;
+    int? interviewerId = ViewBag.InterviewerId;
+    // Short day label for the date boxes: "Hôm nay", "Mai", "T3", "CN", or the month when it is further away
+    string DayLabel(DateTime d)
+    {
+        var days = (d.Date - DateTime.Today).Days;
+        if (days == 0) return "Hôm nay";
+        if (days == 1) return "Mai";
+        if (days is > 1 and < 7) return d.DayOfWeek == DayOfWeek.Sunday ? "CN" : $"T{(int)d.DayOfWeek + 1}";
+        return $"Thg {d.Month}";
+    }
+}
+
+@section Actions {
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-calendar-plus"></i> Đặt lịch phỏng vấn</a>
+    }
+}
+
+<form id="ajaxToken" class="d-none">@Html.AntiForgeryToken()</form>
+
+<div class="row g-4">
+    <div class="col-xl-9">
+        <section class="panel cal-panel" data-reveal>
+            <div class="cal-tools">
+                @if (isAdmin)
+                {
+                    <select class="form-select select-mini" data-cal-filter aria-label="Người phỏng vấn">
+                        <option value="">Mọi người phỏng vấn</option>
+                        @foreach (var p in people)
+                        {
+                            <option value="@p.Id" selected="@(interviewerId == p.Id)">@p.DisplayName</option>
+                        }
+                        <option value="0" selected="@(interviewerId == 0)">Chưa phân công</option>
+                    </select>
+                }
+                <label class="switch m-0">
+                    <input type="checkbox" data-cal-cancelled />
+                    <span class="switch-track"></span>
+                    <span>Hiện lịch đã hủy</span>
+                </label>
+                <div class="cal-legend" aria-label="Chú thích màu">
+                    <span><i class="lg-scheduled"></i>Đã lên lịch</span>
+                    <span><i class="lg-due"></i>Chờ kết quả</span>
+                    <span><i class="lg-pass"></i>Đạt</span>
+                    <span><i class="lg-hold"></i>Cân nhắc</span>
+                    <span><i class="lg-fail"></i>Không đạt / vắng</span>
+                </div>
+            </div>
+            <div id="calendar" class="nng-cal"
+                 data-events-url="@Url.Action("Events")"
+                 data-reschedule-url="@Url.Action("Reschedule")"
+                 data-create-url="@Url.Action("Create")"
+                 data-admin="@(isAdmin ? "true" : "false")"
+                 data-date="@ViewBag.Date"></div>
+            @if (isAdmin)
+            {
+                <p class="form-hint mt-3 mb-0"><i class="fas fa-hand-pointer me-1"></i>Kéo ô trống để đặt lịch mới. Kéo lịch sang giờ khác để dời, kéo mép dưới để đổi thời lượng.</p>
+            }
+        </section>
+    </div>
+
+    <div class="col-xl-3">
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-xl-6">
+                <div class="panel cal-stat" data-reveal>
+                    <span class="kpi-num">@ViewBag.TodayCount</span>
+                    <span class="kpi-lbl">Hôm nay</span>
+                </div>
+            </div>
+            <div class="col-6 col-xl-6">
+                <div class="panel cal-stat" data-reveal>
+                    <span class="kpi-num">@ViewBag.WeekCount</span>
+                    <span class="kpi-lbl">Tuần này</span>
+                </div>
+            </div>
+        </div>
+
+        @if (needsResult.Count > 0)
+        {
+            <section class="panel p-0 mb-3 iv-due-panel" data-reveal>
+                <div class="panel-head"><h2><i class="fas fa-clipboard-check me-2" style="color:var(--amber-soft)"></i>Cần ghi kết quả</h2><span class="count-pill" style="background:color-mix(in srgb,var(--amber-soft) 22%,transparent);color:var(--amber-soft)">@needsResult.Count</span></div>
+                <div class="iv-list">
+                    @foreach (var i in needsResult.Take(6))
+                    {
+                        <a class="iv-item" asp-action="Detail" asp-route-id="@i.Id">
+                            <span class="iv-date is-due"><strong>@i.StartAt.ToString("dd")</strong><small>Thg @i.StartAt.Month</small></span>
+                            <span class="min-w-0">
+                                <span class="cell-title text-truncate d-block">@i.Application?.FullName</span>
+                                <span class="cell-sub">@i.StartAt.ToString("HH:mm") · Vòng @i.Round</span>
+                            </span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        <section class="panel p-0" data-reveal>
+            <div class="panel-head"><h2><i class="far fa-clock me-2" style="color:var(--violet-soft)"></i>Sắp tới</h2></div>
+            @if (upcoming.Count == 0)
+            {
+                <div class="empty-state py-4 px-3">
+                    <p class="mb-0 small">Chưa có lịch phỏng vấn nào sắp tới.</p>
+                </div>
+            }
+            else
+            {
+                <div class="iv-list">
+                    @foreach (var i in upcoming)
+                    {
+                        var isToday = i.StartAt.Date == DateTime.Today;
+                        <a class="iv-item" asp-action="Detail" asp-route-id="@i.Id">
+                            <span class="iv-date @(isToday ? "is-today" : "")"><strong>@i.StartAt.ToString("dd")</strong><small>@DayLabel(i.StartAt)</small></span>
+                            <span class="min-w-0">
+                                <span class="cell-title text-truncate d-block">@i.Application?.FullName</span>
+                                <span class="cell-sub d-block text-truncate">@i.StartAt.ToString("HH:mm") · <i class="fas @InterviewMode.Icon(i.Mode)"></i> @InterviewMode.Label(i.Mode)@(i.Application?.Job == null ? "" : " · " + i.Application.Job.Title)</span>
+                            </span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@* Quick view, filled by interviews.js when a calendar entry is clicked *@
+<dialog class="confirm-dialog iv-dialog" id="ivDialog" aria-labelledby="ivDialogTitle">
+    <div class="d-flex align-items-start gap-3">
+        <span class="mini-avatar lg" data-f="initial"></span>
+        <div class="min-w-0 flex-grow-1">
+            <h3 class="mb-1 text-truncate" id="ivDialogTitle" data-f="title"></h3>
+            <div class="cell-sub" data-f="job"></div>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Đóng"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="d-flex flex-wrap gap-2 my-3" data-f="chips"></div>
+    <dl class="task-facts">
+        <dt>Thời gian</dt><dd data-f="when"></dd>
+        <dt>Hình thức</dt><dd data-f="mode"></dd>
+        <dt>Địa điểm</dt><dd data-f="location"></dd>
+        <dt>Phỏng vấn</dt><dd data-f="interviewer"></dd>
+        <dt>Liên hệ</dt><dd data-f="contact"></dd>
+    </dl>
+    <div class="d-flex justify-content-end flex-wrap gap-2 mt-4">
+        <a class="btn-ghost btn-sm-pill" data-f="edit"><i class="fas fa-pen"></i> Sửa</a>
+        <a class="btn-glow btn-sm-pill" data-f="detail"><i class="fas fa-arrow-right"></i> Chi tiết &amp; kết quả</a>
+    </div>
+</dialog>
+
+@section Scripts {
+    @* FullCalendar 6.1.15 (MIT), served locally so the calendar also works on a LAN without Internet *@
+    <script src="~/lib/fullcalendar/index.global.min.js"></script>
+    <script src="~/lib/fullcalendar/vi.global.min.js"></script>
+    <script src="~/js/interviews.js" asp-append-version="true"></script>
+}

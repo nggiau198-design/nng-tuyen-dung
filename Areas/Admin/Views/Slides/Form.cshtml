@@ -1,0 +1,82 @@
+@model HomeSlide
+@{
+    var isNew = Model.Id == 0;
+    var hasImage = !string.IsNullOrEmpty(Model.ImageUrl);
+    ViewData["Title"] = isNew ? "Thêm ảnh slider" : "Sửa ảnh slider";
+    ViewData["Crumb"] = "Trang chủ · Slider ảnh";
+}
+
+@section Actions {
+    <a asp-action="Index" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Danh sách</a>
+}
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : (int?)Model.Id)"
+      enctype="multipart/form-data" data-loading="Đang lưu..." data-dirty-guard>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel" data-reveal>
+                <h2 class="panel-title">Tiếng Việt</h2>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Tag" class="form-label"></label>
+                        <input asp-for="Tag" class="form-control" placeholder="VD: Văn phòng" />
+                        <span asp-validation-for="Tag" class="field-error"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" placeholder="VD: Không gian mở, ánh sáng tự nhiên" />
+                        <span asp-validation-for="Title" class="field-error"></span>
+                    </div>
+                </div>
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2" data-autosize></textarea>
+            </section>
+
+            <section class="panel mt-4" data-reveal>
+                <h2 class="panel-title"><img src="https://flagcdn.com/w20/gb.png" width="18" alt="" class="me-2" style="border-radius:3px" />Bản tiếng Anh <span class="text-muted text-lowercase">(không bắt buộc)</span></h2>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="TagEn" class="form-label"></label>
+                        <input asp-for="TagEn" class="form-control" placeholder="e.g. Offices" />
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="TitleEn" class="form-label"></label>
+                        <input asp-for="TitleEn" class="form-control" />
+                    </div>
+                </div>
+                <label asp-for="DescriptionEn" class="form-label"></label>
+                <textarea asp-for="DescriptionEn" class="form-control" rows="2" data-autosize></textarea>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="panel sticky-panel" data-reveal="right">
+                <h2 class="panel-title">Ảnh</h2>
+                <div class="thumb-picker @(hasImage ? "has-image" : "")" data-thumb-picker>
+                    <img src="@(hasImage ? Model.ImageUrl : "")" alt="" class="thumb-preview" />
+                    <label class="thumb-drop">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                        <span>@(hasImage ? "Bấm để đổi ảnh" : "Chọn hoặc kéo thả ảnh")</span>
+                        <small>Ảnh ngang, rộng ≥ 1600px · JPG, PNG, WEBP · tối đa 5 MB</small>
+                        <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                    </label>
+                    <input type="hidden" name="removeThumbnail" value="false" />
+                </div>
+                <span asp-validation-for="ImageUrl" class="field-error"></span>
+
+                <div class="row g-3 mt-1 mb-3">
+                    <div class="col-6">
+                        <label asp-for="SortOrder" class="form-label"></label>
+                        <input asp-for="SortOrder" type="number" min="0" class="form-control" />
+                    </div>
+                </div>
+                <label class="switch mb-4">
+                    <input asp-for="IsActive" type="checkbox" />
+                    <span class="switch-track"></span>
+                    <span>Hiển thị trên trang chủ</span>
+                </label>
+                <button type="submit" class="btn-glow w-100"><i class="fas fa-check"></i> @(isNew ? "Thêm ảnh" : "Lưu thay đổi")</button>
+            </section>
+        </div>
+    </div>
+</form>

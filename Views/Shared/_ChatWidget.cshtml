@@ -1,0 +1,66 @@
+@inject ChatbotService Bot
+@{
+    var starters = await Bot.StarterSuggestionsAsync();
+}
+<div class="chat" data-chat
+     data-endpoint="@Url.Action("Ask", "Chat", new { area = "" })"
+     data-lang="@(Lang.IsEnglish ? "en" : "vi")"
+     data-txt-error="@L["Xin lỗi, có lỗi kết nối. Bạn thử lại sau ít phút nhé."]"
+     data-txt-busy="@L["Bạn hỏi nhanh quá, đợi một chút rồi thử lại nhé."]"
+     data-txt-view="@L["Xem chi tiết"]"
+     data-txt-you="@L["Bạn"]">
+    <button type="button" class="chat-launcher" data-chat-toggle aria-expanded="false" aria-controls="chatPanel" aria-label="@L["Mở khung hỏi đáp"]">
+        <i class="fas fa-comment-dots ico-open"></i>
+        <i class="fas fa-xmark ico-close"></i>
+        <span class="chat-ping" aria-hidden="true"></span>
+    </button>
+
+    <section class="chat-panel" id="chatPanel" role="dialog" aria-modal="false" aria-label="@L["Trợ lý tuyển dụng NNG"]" aria-hidden="true">
+        <header class="chat-head">
+            <span class="chat-avatar">N<span class="chat-online"></span></span>
+            <div class="min-w-0 flex-grow-1">
+                <div class="chat-title">@L["Trợ lý tuyển dụng NNG"]</div>
+                <div class="chat-sub">
+                    @if (Bot.AiEnabled)
+                    {
+                        <span class="chat-badge">AI</span> @L["Trả lời bằng AI"]
+                    }
+                    else
+                    {
+                        @L["Thường trả lời ngay"]
+                    }
+                </div>
+            </div>
+            <button type="button" class="chat-icon" data-chat-reset title="@L["Cuộc trò chuyện mới"]" aria-label="@L["Cuộc trò chuyện mới"]"><i class="fas fa-rotate-right"></i></button>
+            <button type="button" class="chat-icon" data-chat-close title="@L["Đóng"]" aria-label="@L["Đóng"]"><i class="fas fa-xmark"></i></button>
+        </header>
+
+        <div class="chat-body" data-chat-log aria-live="polite">
+            <template data-chat-greeting>
+                <div class="msg bot"><div class="bubble">@L["Xin chào! 👋 Mình là trợ lý tuyển dụng của NNG. Bạn muốn tìm hiểu điều gì?"]</div></div>
+            </template>
+        </div>
+
+        <div class="chat-suggest" data-chat-suggest>
+            @foreach (var s in starters)
+            {
+                <button type="button" class="chat-chip">@s</button>
+            }
+        </div>
+
+        <form class="chat-form" data-chat-form autocomplete="off">
+            <input type="text" name="message" maxlength="500" placeholder="@L["Nhập câu hỏi của bạn..."]" aria-label="@L["Câu hỏi"]" />
+            <button type="submit" aria-label="@L["Gửi"]"><i class="fas fa-paper-plane"></i></button>
+        </form>
+        <div class="chat-foot">
+            @if (Bot.AiEnabled)
+            {
+                @L["AI có thể sai sót — thông tin chính thức xem tại trang Việc làm."]
+            }
+            else
+            {
+                @L["Cần hỗ trợ thêm? Email tuyendung@congty.vn"]
+            }
+        </div>
+    </section>
+</div>

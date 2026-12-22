@@ -1,0 +1,45 @@
+@model WebApplication1.Models.News
+@{
+    var title = Lang.Pick(Model.Title, Model.TitleEn);
+    var summary = Lang.Pick(Model.Summary, Model.SummaryEn);
+    ViewData["Title"] = title;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <article class="col-lg-8">
+            <header class="article-head" data-stagger>
+                <a asp-controller="News" asp-action="Index" class="back-link" data-reveal><i class="fas fa-arrow-left"></i> @L["Tin tức"]</a>
+                <div data-reveal>
+                    <span class="chip"><i class="far fa-calendar"></i>@Lang.Date(Model.PublishedAt)</span>
+                </div>
+                <h1 data-reveal>@title</h1>
+            </header>
+
+            @if (!string.IsNullOrEmpty(Model.ThumbnailUrl))
+            {
+                <figure class="article-cover vt-morph" data-reveal="image" data-parallax style="view-transition-name: news-@Model.Id">
+                    <img src="@Model.ThumbnailUrl" alt="" />
+                </figure>
+            }
+
+            @if (!string.IsNullOrEmpty(summary))
+            {
+                <p class="article-lead" data-reveal>@summary</p>
+            }
+
+            <div class="prose" data-reveal>@Html.Raw(Lang.Pick(Model.Content, Model.ContentEn))</div>
+
+            <div class="glass spotlight d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mt-5" data-reveal>
+                <div>
+                    <div class="fw-bold text-white">@L["Bạn muốn trở thành một phần của NNG?"]</div>
+                    <div class="text-muted small">@L["Xem các vị trí đang tuyển dụng ngay."]</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-controller="News" asp-action="Index" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> @L["Tin khác"]</a>
+                    <a asp-controller="Job" asp-action="Index" class="btn-glow btn-sm-pill">@L["Việc làm"] <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>

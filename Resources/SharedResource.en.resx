@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Công ty NNG" xml:space="preserve"><value>NNG Company</value></data>
+  <data name="Mở menu" xml:space="preserve"><value>Open menu</value></data>
+  <data name="Giới thiệu" xml:space="preserve"><value>About</value></data>
+  <data name="Việc làm" xml:space="preserve"><value>Careers</value></data>
+  <data name="Tin tức" xml:space="preserve"><value>News</value></data>
+  <data name="Khám phá" xml:space="preserve"><value>Explore</value></data>
+  <data name="Liên hệ tuyển dụng" xml:space="preserve"><value>Recruitment contact</value></data>
+  <data name="Môi trường làm việc năng động, chính sách đãi ngộ hấp dẫn và lộ trình thăng tiến rõ ràng." xml:space="preserve"><value>A dynamic workplace with attractive benefits and a clear career path.</value></data>
+  <data name="Bảo lưu mọi quyền." xml:space="preserve"><value>All rights reserved.</value></data>
+  <data name="Làm với" xml:space="preserve"><value>Made with</value></data>
+  <data name="tại Việt Nam" xml:space="preserve"><value>in Vietnam</value></data>
+  <data name="Lên đầu trang" xml:space="preserve"><value>Back to top</value></data>
+  <data name="Sáng / Tối" xml:space="preserve"><value>Light / Dark</value></data>
+  <data name="Chuyển chế độ sáng / tối" xml:space="preserve"><value>Toggle light / dark mode</value></data>
+  <data name="Giao diện" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Tùy chỉnh giao diện" xml:space="preserve"><value>Customize appearance</value></data>
+  <data name="Chế độ" xml:space="preserve"><value>Mode</value></data>
+  <data name="Sáng" xml:space="preserve"><value>Light</value></data>
+  <data name="Tối" xml:space="preserve"><value>Dark</value></data>
+  <data name="Tự động" xml:space="preserve"><value>Auto</value></data>
+  <data name="Chủ đề màu" xml:space="preserve"><value>Color theme</value></data>
+  <data name="Cực quang" xml:space="preserve"><value>Aurora</value></data>
+  <data name="Đại dương" xml:space="preserve"><value>Ocean</value></data>
+  <data name="Hoàng hôn" xml:space="preserve"><value>Sunset</value></data>
+  <data name="Rừng xanh" xml:space="preserve"><value>Forest</value></data>
+  <data name="Hiệu ứng động" xml:space="preserve"><value>Animations</value></data>
+  <data name="Trang chủ" xml:space="preserve"><value>Home</value></data>
+  <data name="Cơ hội nghề nghiệp 2026" xml:space="preserve"><value>Career opportunities 2026</value></data>
+  <data name="Xây dựng" xml:space="preserve"><value>Build your</value></data>
+  <data name="sự nghiệp" xml:space="preserve"><value>career</value></data>
+  <data name="cùng chúng tôi" xml:space="preserve"><value>with us</value></data>
+  <data name="Công ty NNG — môi trường làm việc năng động, chính sách đãi ngộ hấp dẫn và lộ trình thăng tiến rõ ràng." xml:space="preserve"><value>NNG Company — a dynamic workplace with attractive benefits and a clear career path.</value></data>
+  <data name="Xem việc làm" xml:space="preserve"><value>View jobs</value></data>
+  <data name="Nhân viên" xml:space="preserve"><value>Employees</value></data>
+  <data name="Năm kinh nghiệm" xml:space="preserve"><value>Years of experience</value></data>
+  <data name="Dự án lớn" xml:space="preserve"><value>Major projects</value></data>
+  <data name="Văn phòng" xml:space="preserve"><value>Offices</value></data>
+  <data name="Cuộc sống tại NNG" xml:space="preserve"><value>Life at NNG</value></data>
+  <data name="Nơi ý tưởng thành hình" xml:space="preserve"><value>Where ideas take shape</value></data>
+  <data name="Ảnh trước" xml:space="preserve"><value>Previous photo</value></data>
+  <data name="Ảnh tiếp theo" xml:space="preserve"><value>Next photo</value></data>
+  <data name="Ảnh {0}" xml:space="preserve"><value>Photo {0}</value></data>
+  <data name="Không gian mở, ánh sáng tự nhiên" xml:space="preserve"><value>Open space, natural light</value></data>
+  <data name="Văn phòng hiện đại tại trung tâm, thiết kế để tập trung và sáng tạo." xml:space="preserve"><value>A modern downtown office designed for focus and creativity.</value></data>
+  <data name="Đội ngũ" xml:space="preserve"><value>Team</value></data>
+  <data name="Cùng nhau giải bài toán khó" xml:space="preserve"><value>Solving hard problems together</value></data>
+  <data name="Những đội nhóm nhỏ, linh hoạt, được trao quyền để ra quyết định." xml:space="preserve"><value>Small, agile teams empowered to make decisions.</value></data>
+  <data name="Học hỏi" xml:space="preserve"><value>Learning</value></data>
+  <data name="Tech talk mỗi thứ Sáu" xml:space="preserve"><value>Tech talks every Friday</value></data>
+  <data name="Chia sẻ kiến thức nội bộ, workshop và ngân sách đào tạo hằng năm." xml:space="preserve"><value>Internal knowledge sharing, workshops and a yearly training budget.</value></data>
+  <data name="Ghi nhận" xml:space="preserve"><value>Recognition</value></data>
+  <data name="Mỗi thành công đều được ghi nhận" xml:space="preserve"><value>Every success is recognized</value></data>
+  <data name="Thưởng hiệu suất, vinh danh hằng quý và lộ trình thăng tiến rõ ràng." xml:space="preserve"><value>Performance bonuses, quarterly awards and a clear career path.</value></data>
+  <data name="Kết nối" xml:space="preserve"><value>Together</value></data>
+  <data name="Những chuyến đi đáng nhớ" xml:space="preserve"><value>Memorable trips</value></data>
+  <data name="Du lịch hằng năm trong và ngoài nước cùng đồng nghiệp." xml:space="preserve"><value>Annual trips at home and abroad with your colleagues.</value></data>
+  <data name="Tại sao chọn chúng tôi" xml:space="preserve"><value>Why choose us</value></data>
+  <data name="Môi trường làm việc lý tưởng" xml:space="preserve"><value>An ideal place to work</value></data>
+  <data name="Thu nhập cạnh tranh" xml:space="preserve"><value>Competitive pay</value></data>
+  <data name="Lương thưởng hấp dẫn, review 2 lần/năm, thưởng hiệu suất và các phúc lợi bổ sung." xml:space="preserve"><value>Attractive salary, reviews twice a year, performance bonuses and extra benefits.</value></data>
+  <data name="Sức khỏe &amp; Phúc lợi" xml:space="preserve"><value>Health &amp; Benefits</value></data>
+  <data name="Bảo hiểm sức khỏe cao cấp, khám sức khỏe định kỳ, nghỉ phép linh hoạt." xml:space="preserve"><value>Premium health insurance, regular check-ups and flexible leave.</value></data>
+  <data name="Phát triển sự nghiệp" xml:space="preserve"><value>Career growth</value></data>
+  <data name="Đào tạo chuyên sâu, lộ trình thăng tiến rõ ràng, cơ hội làm việc quốc tế." xml:space="preserve"><value>In-depth training, a clear career path and international opportunities.</value></data>
+  <data name="Nhân viên toàn quốc" xml:space="preserve"><value>Employees nationwide</value></data>
+  <data name="Dự án hoàn thành" xml:space="preserve"><value>Projects delivered</value></data>
+  <data name="Nhân viên hài lòng" xml:space="preserve"><value>Employee satisfaction</value></data>
+  <data name="Lý do gia nhập" xml:space="preserve"><value>Why join</value></data>
+  <data name="Hơn cả" xml:space="preserve"><value>More than</value></data>
+  <data name="một công việc" xml:space="preserve"><value>just a job</value></data>
+  <data name="Làm việc hybrid linh hoạt, work-life balance thực sự" xml:space="preserve"><value>Flexible hybrid work and real work-life balance</value></data>
+  <data name="Team building, du lịch hàng năm trong và ngoài nước" xml:space="preserve"><value>Team building and annual trips at home and abroad</value></data>
+  <data name="Đồng nghiệp thân thiện, văn hóa cởi mở đa dạng" xml:space="preserve"><value>Friendly colleagues and an open, diverse culture</value></data>
+  <data name="Văn phòng hiện đại, trang thiết bị đầy đủ" xml:space="preserve"><value>Modern, fully equipped offices</value></data>
+  <data name="Môi trường quốc tế, tôn trọng sự khác biệt" xml:space="preserve"><value>An international environment that values differences</value></data>
+  <data name="Ứng tuyển ngay" xml:space="preserve"><value>Apply now</value></data>
+  <data name="Quy trình ứng tuyển" xml:space="preserve"><value>Hiring process</value></data>
+  <data name="Nộp hồ sơ online" xml:space="preserve"><value>Apply online</value></data>
+  <data name="Chọn vị trí phù hợp và gửi CV chỉ trong 1 phút." xml:space="preserve"><value>Pick a role and send your CV in just one minute.</value></data>
+  <data name="Sàng lọc &amp; liên hệ" xml:space="preserve"><value>Screening &amp; contact</value></data>
+  <data name="Bộ phận tuyển dụng phản hồi trong vòng 3–5 ngày làm việc." xml:space="preserve"><value>Our recruiters reply within 3–5 working days.</value></data>
+  <data name="Phỏng vấn" xml:space="preserve"><value>Interview</value></data>
+  <data name="Trao đổi cùng quản lý trực tiếp, online hoặc tại văn phòng." xml:space="preserve"><value>Meet your future manager, online or at the office.</value></data>
+  <data name="Nhận offer &amp; Onboarding" xml:space="preserve"><value>Offer &amp; onboarding</value></data>
+  <data name="Chào mừng bạn trở thành một phần của đội ngũ NNG." xml:space="preserve"><value>Welcome to the NNG team.</value></data>
+  <data name="Sẵn sàng gia nhập?" xml:space="preserve"><value>Ready to join?</value></data>
+  <data name="Khám phá các vị trí đang tuyển dụng và nộp hồ sơ ngay hôm nay." xml:space="preserve"><value>Explore our open positions and apply today.</value></data>
+  <data name="Xem tất cả việc làm" xml:space="preserve"><value>View all jobs</value></data>
+  <data name="Tin tức công ty" xml:space="preserve"><value>Company news</value></data>
+  <data name="Tuyển dụng" xml:space="preserve"><value>Careers</value></data>
+  <data name="Cơ hội" xml:space="preserve"><value>Career</value></data>
+  <data name="nghề nghiệp" xml:space="preserve"><value>opportunities</value></data>
+  <data name="Tìm vị trí phù hợp với bạn và bắt đầu hành trình mới cùng NNG." xml:space="preserve"><value>Find the right role for you and start a new journey with NNG.</value></data>
+  <data name="Tìm vị trí, ví dụ: Developer..." xml:space="preserve"><value>Search roles, e.g. Developer...</value></data>
+  <data name="Từ khóa" xml:space="preserve"><value>Keyword</value></data>
+  <data name="Địa điểm" xml:space="preserve"><value>Location</value></data>
+  <data name="Tất cả địa điểm" xml:space="preserve"><value>All locations</value></data>
+  <data name="Tìm kiếm" xml:space="preserve"><value>Search</value></data>
+  <data name="vị trí đang tuyển" xml:space="preserve"><value>open positions</value></data>
+  <data name="Xóa bộ lọc" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Không tìm thấy vị trí phù hợp" xml:space="preserve"><value>No matching positions</value></data>
+  <data name="Hãy thử từ khóa khác hoặc chọn tất cả địa điểm." xml:space="preserve"><value>Try another keyword or choose all locations.</value></data>
+  <data name="Hết hạn hôm nay" xml:space="preserve"><value>Closes today</value></data>
+  <data name="Còn {0} ngày" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="Hạn:" xml:space="preserve"><value>Deadline:</value></data>
+  <data name="Hạn nộp:" xml:space="preserve"><value>Apply by:</value></data>
+  <data name="Hồ Chí Minh" xml:space="preserve"><value>Ho Chi Minh City</value></data>
+  <data name="Hà Nội" xml:space="preserve"><value>Hanoi</value></data>
+  <data name="Đà Nẵng" xml:space="preserve"><value>Da Nang</value></data>
+  <data name="Kinh doanh" xml:space="preserve"><value>Sales</value></data>
+  <data name="Nhân sự" xml:space="preserve"><value>Human Resources</value></data>
+  <data name="Thiết kế" xml:space="preserve"><value>Design</value></data>
+  <data name="Kế toán" xml:space="preserve"><value>Accounting</value></data>
+  <data name="Tất cả việc làm" xml:space="preserve"><value>All jobs</value></data>
+  <data name="Mô tả công việc" xml:space="preserve"><value>Job description</value></data>
+  <data name="Yêu cầu" xml:space="preserve"><value>Requirements</value></data>
+  <data name="Điền thông tin bên dưới, chúng tôi sẽ liên hệ sớm nhất." xml:space="preserve"><value>Fill in the form below and we will get back to you soon.</value></data>
+  <data name="Đang gửi..." xml:space="preserve"><value>Sending...</value></data>
+  <data name="Họ tên" xml:space="preserve"><value>Full name</value></data>
+  <data name="Nguyễn Văn A" xml:space="preserve"><value>John Smith</value></data>
+  <data name="ban@example.com" xml:space="preserve"><value>you@example.com</value></data>
+  <data name="Số điện thoại" xml:space="preserve"><value>Phone number</value></data>
+  <data name="CV (PDF/Word)" xml:space="preserve"><value>CV (PDF/Word)</value></data>
+  <data name="Bấm để đổi file" xml:space="preserve"><value>Click to change file</value></data>
+  <data name="Chọn hoặc kéo thả CV" xml:space="preserve"><value>Choose or drop your CV</value></data>
+  <data name="Nộp hồ sơ" xml:space="preserve"><value>Submit application</value></data>
+  <data name="Vui lòng nhập họ tên và email." xml:space="preserve"><value>Please enter your name and email.</value></data>
+  <data name="CV phải là file PDF/Word và tối đa 10 MB." xml:space="preserve"><value>Your CV must be a PDF/Word file of up to 10 MB.</value></data>
+  <data name="Nộp hồ sơ thành công!" xml:space="preserve"><value>Application submitted!</value></data>
+  <data name="Bản tin NNG" xml:space="preserve"><value>NNG Newsroom</value></data>
+  <data name="&amp; Sự kiện" xml:space="preserve"><value>&amp; Events</value></data>
+  <data name="Cập nhật những hoạt động, câu chuyện và cột mốc mới nhất của chúng tôi." xml:space="preserve"><value>Our latest activities, stories and milestones.</value></data>
+  <data name="Chưa có tin tức nào" xml:space="preserve"><value>No news yet</value></data>
+  <data name="Hãy quay lại sau nhé!" xml:space="preserve"><value>Please check back later!</value></data>
+  <data name="Mới nhất" xml:space="preserve"><value>Latest</value></data>
+  <data name="Đọc tiếp" xml:space="preserve"><value>Read more</value></data>
+  <data name="Bạn muốn trở thành một phần của NNG?" xml:space="preserve"><value>Want to become part of NNG?</value></data>
+  <data name="Xem các vị trí đang tuyển dụng ngay." xml:space="preserve"><value>See our open positions now.</value></data>
+  <data name="Tin khác" xml:space="preserve"><value>More news</value></data>
+  <data name="Chính sách bảo mật" xml:space="preserve"><value>Privacy Policy</value></data>
+  <data name="Chính sách" xml:space="preserve"><value>Policy</value></data>
+  <data name="Trang này dùng để trình bày chính sách bảo mật của website." xml:space="preserve"><value>Use this page to detail your site&apos;s privacy policy.</value></data>
+  <data name="Lỗi" xml:space="preserve"><value>Error</value></data>
+  <data name="Đã xảy ra lỗi" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Đã có lỗi khi xử lý yêu cầu của bạn." xml:space="preserve"><value>An error occurred while processing your request.</value></data>
+  <data name="Về trang chủ" xml:space="preserve"><value>Back to home</value></data>
+  <data name="Xin lỗi, có lỗi kết nối. Bạn thử lại sau ít phút nhé." xml:space="preserve"><value>Sorry, there was a connection problem. Please try again in a few minutes.</value></data>
+  <data name="Bạn hỏi nhanh quá, đợi một chút rồi thử lại nhé." xml:space="preserve"><value>You&apos;re asking a bit too fast. Please wait a moment and try again.</value></data>
+  <data name="Xem chi tiết" xml:space="preserve"><value>View details</value></data>
+  <data name="Bạn" xml:space="preserve"><value>You</value></data>
+  <data name="Mở khung hỏi đáp" xml:space="preserve"><value>Open Q&amp;A chat</value></data>
+  <data name="Trợ lý tuyển dụng NNG" xml:space="preserve"><value>NNG Recruitment Assistant</value></data>
+  <data name="Trả lời bằng AI" xml:space="preserve"><value>AI-powered answers</value></data>
+  <data name="Thường trả lời ngay" xml:space="preserve"><value>Usually replies instantly</value></data>
+  <data name="Cuộc trò chuyện mới" xml:space="preserve"><value>New conversation</value></data>
+  <data name="Đóng" xml:space="preserve"><value>Close</value></data>
+  <data name="Xin chào! 👋 Mình là trợ lý tuyển dụng của NNG. Bạn muốn tìm hiểu điều gì?" xml:space="preserve"><value>Hi there! 👋 I&apos;m NNG&apos;s recruitment assistant. What would you like to know?</value></data>
+  <data name="Nhập câu hỏi của bạn..." xml:space="preserve"><value>Type your question...</value></data>
+  <data name="Câu hỏi" xml:space="preserve"><value>Question</value></data>
+  <data name="Gửi" xml:space="preserve"><value>Send</value></data>
+  <data name="AI có thể sai sót — thông tin chính thức xem tại trang Việc làm." xml:space="preserve"><value>AI can make mistakes — see the Careers page for official details.</value></data>
+  <data name="Cần hỗ trợ thêm? Email tuyendung@congty.vn" xml:space="preserve"><value>Need more help? Email tuyendung@congty.vn</value></data>
+  <data name="Việc làm đang tuyển?" xml:space="preserve"><value>What jobs are open?</value></data>
+  <data name="Rất vui được hỗ trợ bạn! Nếu còn câu hỏi nào khác, cứ hỏi mình nhé." xml:space="preserve"><value>Happy to help! If you have any other questions, just ask.</value></data>
+  <data name="Xin chào! Mình là trợ lý tuyển dụng của NNG. Bạn có thể hỏi về việc làm, quy trình ứng tuyển, phúc lợi…" xml:space="preserve"><value>Hello! I&apos;m NNG&apos;s recruitment assistant. You can ask me about jobs, the application process, benefits…</value></data>
+  <data name="Xin lỗi, mình chưa hiểu câu hỏi này. Bạn thử hỏi theo cách khác, chọn một câu gợi ý bên dưới, hoặc liên hệ tuyendung@congty.vn nhé." xml:space="preserve"><value>Sorry, I didn&apos;t understand that. Try asking another way, pick a suggestion below, or contact tuyendung@congty.vn.</value></data>
+  <data name="Hiện công ty chưa có vị trí nào đang mở. Bạn hãy quay lại sau hoặc theo dõi trang Tin tức nhé!" xml:space="preserve"><value>We don&apos;t have any open positions right now. Please check back later or follow our News page!</value></data>
+  <data name="Hiện chưa có vị trí đúng với yêu cầu này. Đây là các vị trí đang tuyển:" xml:space="preserve"><value>There&apos;s no exact match right now. Here are our open positions:</value></data>
+  <data name="Mình tìm thấy {0} vị trí phù hợp:" xml:space="preserve"><value>I found {0} matching position(s):</value></data>
+  <data name="Hiện có {0} vị trí đang tuyển:" xml:space="preserve"><value>There are {0} open position(s):</value></data>
+  <data name="Trang đã hết hạn do web vừa khởi động lại hoặc bạn vừa đăng nhập ở tab khác. Vui lòng thử lại." xml:space="preserve"><value>This page expired because the site restarted or you signed in on another tab. Please try again.</value></data>
+</root>

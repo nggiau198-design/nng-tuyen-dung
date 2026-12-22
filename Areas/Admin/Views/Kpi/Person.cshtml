@@ -1,0 +1,173 @@
+@model WebApplication1.Services.UserKpi
+@using WebApplication1.Services
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+    DateTime month = ViewBag.Month;
+    var period = month.ToString("yyyy-MM");
+    var tasks = (List<WorkTask>)ViewBag.Tasks;
+    var me = !isAdmin;
+    ViewData["Title"] = me ? $"KPI của tôi · {month:MM/yyyy}" : $"KPI {Model.User.DisplayName} · {month:MM/yyyy}";
+    ViewData["Crumb"] = me ? "Của tôi" : "Đội ngũ · KPI nhân viên";
+    var overallPct = Model.Overall is double o ? (int)Math.Round(o * 100) : (int?)null;
+}
+
+@section Actions {
+    @if (isAdmin)
+    {
+        <a asp-action="Index" asp-route-period="@period" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Cả đội</a>
+    }
+    <form method="get" class="d-flex gap-2 align-items-center">
+        @if (isAdmin) { <input type="hidden" name="id" value="@Model.User.Id" /> }
+        <a asp-action="Person" asp-route-id="@(isAdmin ? Model.User.Id : null)" asp-route-period="@month.AddMonths(-1).ToString("yyyy-MM")" class="icon-btn" title="Tháng trước"><i class="fas fa-chevron-left"></i></a>
+        <input type="month" name="period" value="@period" class="form-control select-mini" onchange="this.form.submit()" aria-label="Tháng" />
+        <a asp-action="Person" asp-route-id="@(isAdmin ? Model.User.Id : null)" asp-route-period="@month.AddMonths(1).ToString("yyyy-MM")" class="icon-btn" title="Tháng sau"><i class="fas fa-chevron-right"></i></a>
+    </form>
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4" data-reveal>
+        <section class="panel h-100 text-center">
+            <div class="kpi-ring" style="--p:@(overallPct ?? 0)">
+                <div><strong>@(overallPct is int p ? $"{p}%" : "—")</strong><span>KPI tháng</span></div>
+            </div>
+            <div class="mt-3"><span class="chip @KpiService.BandClass(Model.Overall)">@Model.Band</span></div>
+            <div class="cell-sub mt-2">@Model.User.DisplayName@(string.IsNullOrEmpty(Model.User.Department) ? "" : $" · {Model.User.Department}")</div>
+        </section>
+    </div>
+    <div class="col-lg-8" data-reveal>
+        <section class="panel h-100">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="panel-title mb-2">Điểm công việc</div>
+                    <partial name="_Score" model="Model.Tasks.Score" />
+                    <div class="d-flex flex-wrap gap-1 mt-3">
+                        <span class="chip chip-green">Đúng hạn @Model.Tasks.OnTime</span>
+                        <span class="chip chip-amber">Trễ hạn @Model.Tasks.Late</span>
+                        <span class="chip chip-pink">Quá hạn @Model.Tasks.Missed</span>
+                        <span class="chip">Chờ duyệt @Model.Tasks.Waiting</span>
+                        <span class="chip">Đang làm @Model.Tasks.Open</span>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="panel-title mb-2">Điểm chỉ tiêu</div>
+                    <partial name="_Score" model="Model.Targets.Score" />
+                    <div class="cell-sub mt-3">@Model.Targets.Targets.Count chỉ tiêu trong tháng</div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="panel p-0 mb-4" data-reveal>
+    <div class="panel-head">
+        <h2><i class="fas fa-bullseye me-2" style="color:var(--violet-soft)"></i>Chỉ tiêu tháng @month.ToString("MM/yyyy")</h2>
+        @if (isAdmin)
+        {
+            <form method="post" asp-action="CopyTargets" asp-route-userId="@Model.User.Id" asp-route-period="@period">
+                <button class="btn-ghost btn-sm-pill" type="submit"><i class="fas fa-copy"></i> Chép từ tháng trước</button>
+            </form>
+        }
+    </div>
+    @if (Model.Targets.Targets.Count == 0)
+    {
+        <div class="p-4 text-muted small">Chưa có chỉ tiêu nào cho tháng này.@(isAdmin ? " Thêm chỉ tiêu ở dòng bên dưới." : "")</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Chỉ tiêu</th><th>Mục tiêu</th><th>Thực tế</th><th>Đạt</th><th>Trọng số</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var k in Model.Targets.Targets)
+                    {
+                        var pct = k.TargetValue > 0 ? (double)(k.ActualValue / k.TargetValue) : 0;
+                        <tr>
+                            <td colspan="6" class="p-0">
+                                <form method="post" asp-action="UpdateTarget" asp-route-id="@k.Id" class="target-row">
+                                    @if (isAdmin)
+                                    {
+                                        <input name="name" value="@k.Name" class="form-control" aria-label="Tên chỉ tiêu" required />
+                                        <span class="d-flex gap-1"><input name="targetValue" type="number" min="0.01" step="any" value="@k.TargetValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" aria-label="Mục tiêu" /><input name="unit" value="@k.Unit" class="form-control unit" placeholder="đơn vị" aria-label="Đơn vị" /></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="cell-title">@k.Name</span>
+                                        <span>@k.TargetValue.ToString("0.##") @k.Unit</span>
+                                    }
+                                    <input name="actualValue" type="number" min="0" step="any" value="@k.ActualValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" aria-label="Thực tế" />
+                                    <span class="text-nowrap"><partial name="_Score" model="@((double?)Math.Min(pct, 1))" />@if (pct > 1) { <span class="chip chip-green ms-1">@Math.Round(pct * 100)%</span> }</span>
+                                    @if (isAdmin)
+                                    {
+                                        <input name="weight" type="number" min="1" max="10" value="@k.Weight" class="form-control w-num" aria-label="Trọng số" />
+                                    }
+                                    else
+                                    {
+                                        <span>×@k.Weight</span>
+                                    }
+                                    <span class="text-end text-nowrap">
+                                        <button type="submit" class="icon-btn" title="Lưu"><i class="fas fa-check"></i></button>
+                                        @if (isAdmin)
+                                        {
+                                            <button type="submit" formaction="@Url.Action("DeleteTarget", new { id = k.Id })" class="icon-btn danger" title="Xóa" data-confirm-click="Xóa chỉ tiêu &quot;@k.Name&quot;?"><i class="fas fa-trash"></i></button>
+                                        }
+                                    </span>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @if (isAdmin)
+    {
+        <form method="post" asp-action="AddTarget" asp-route-userId="@Model.User.Id" asp-route-period="@period" class="target-row add">
+            <input name="name" class="form-control" placeholder="Chỉ tiêu mới, VD: Xử lý hồ sơ ứng tuyển" aria-label="Tên chỉ tiêu" required />
+            <span class="d-flex gap-1"><input name="targetValue" type="number" min="0.01" step="any" class="form-control" placeholder="Mục tiêu" aria-label="Mục tiêu" required /><input name="unit" class="form-control unit" placeholder="đơn vị" aria-label="Đơn vị" /></span>
+            <span class="text-muted small">Thực tế nhập sau</span>
+            <span></span>
+            <input name="weight" type="number" min="1" max="10" value="1" class="form-control w-num" aria-label="Trọng số" />
+            <span class="text-end"><button type="submit" class="btn-glow btn-sm-pill"><i class="fas fa-plus"></i> Thêm</button></span>
+        </form>
+    }
+    else if (Model.Targets.Targets.Count > 0)
+    {
+        <div class="px-4 pb-3 form-hint">Nhập số thực tế rồi bấm <i class="fas fa-check"></i> để cập nhật.</div>
+    }
+</section>
+
+<section class="panel p-0" data-reveal>
+    <div class="panel-head">
+        <h2><i class="fas fa-list-check me-2" style="color:var(--violet-soft)"></i>Công việc có hạn trong tháng</h2>
+        <span class="text-muted small">@tasks.Count việc</span>
+    </div>
+    @if (tasks.Count == 0)
+    {
+        <div class="p-4 text-muted small">Không có công việc nào có hạn trong tháng này.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Công việc</th><th>Ưu tiên</th><th>Hạn</th><th>Trạng thái</th><th>Tính KPI</th></tr></thead>
+                <tbody>
+                    @foreach (var t in tasks)
+                    {
+                        var finished = t.SubmittedAt ?? t.CompletedAt;
+                        var (label, cls) = t.Status == WorkStatus.Done
+                            ? (finished?.Date <= t.DueDate.Date ? ("Đúng hạn · 100%", "chip-green") : ("Trễ hạn · 50%", "chip-amber"))
+                            : t.Status == WorkStatus.Review ? ("Chờ duyệt", "")
+                            : t.DueDate.Date < DateTime.Today ? ("Quá hạn · 0%", "chip-pink") : ("Chưa đến hạn", "");
+                        <tr>
+                            <td><a asp-controller="Tasks" asp-action="Detail" asp-route-id="@t.Id" class="cell-title">@t.Title</a></td>
+                            <td>@WorkPriority.Label(t.Priority) <span class="text-muted small">×@WorkPriority.Weight(t.Priority)</span></td>
+                            <td class="text-nowrap">@t.DueDate.ToString("dd/MM/yyyy")</td>
+                            <td>@WorkStatus.Label(t.Status)</td>
+                            <td><span class="chip @cls">@label</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

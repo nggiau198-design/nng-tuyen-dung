@@ -1,0 +1,133 @@
+@model List<WorkTask>
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = isAdmin ? "Công việc" : "Việc của tôi";
+    ViewData["Crumb"] = isAdmin ? "Đội ngũ" : "Của tôi";
+    var people = (List<AdminUser>)ViewBag.People;
+    int? assigneeId = ViewBag.AssigneeId;
+    string? priority = ViewBag.Priority;
+    string? q = ViewBag.Query;
+    bool overdue = ViewBag.Overdue;
+    var columns = new[]
+    {
+        (Status: WorkStatus.Todo, Icon: "fa-circle", Css: "col-todo"),
+        (Status: WorkStatus.InProgress, Icon: "fa-spinner", Css: "col-doing"),
+        (Status: WorkStatus.Review, Icon: "fa-hourglass-half", Css: "col-review"),
+        (Status: WorkStatus.Done, Icon: "fa-circle-check", Css: "col-done"),
+    };
+    var overdueCount = Model.Count(t => t.IsOverdue);
+    var currentUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : 0;
+}
+
+@section Actions {
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-plus"></i> Giao việc mới</a>
+    }
+}
+
+<form id="ajaxToken" class="d-none">@Html.AntiForgeryToken()</form>
+
+<section class="panel p-0 mb-4" data-reveal>
+    <div class="panel-head">
+        <form method="get" class="d-flex flex-wrap gap-2 flex-grow-1 align-items-center">
+            <div class="search-mini">
+                <i class="fas fa-magnifying-glass"></i>
+                <input name="q" value="@q" class="form-control" placeholder="Tìm công việc..." />
+            </div>
+            @if (isAdmin)
+            {
+                <select name="assigneeId" class="form-select select-mini" onchange="this.form.submit()" aria-label="Người thực hiện">
+                    <option value="">Mọi người</option>
+                    @foreach (var p in people)
+                    {
+                        <option value="@p.Id" selected="@(assigneeId == p.Id)">@p.DisplayName</option>
+                    }
+                </select>
+            }
+            <select name="priority" class="form-select select-mini" onchange="this.form.submit()" aria-label="Độ ưu tiên">
+                <option value="">Mọi mức ưu tiên</option>
+                @foreach (var p in WorkPriority.All)
+                {
+                    <option value="@p" selected="@(priority == p)">@WorkPriority.Label(p)</option>
+                }
+            </select>
+            <label class="switch ms-1">
+                <input type="checkbox" name="overdue" value="true" checked="@overdue" onchange="this.form.submit()" />
+                <span class="switch-track"></span>
+                <span>Chỉ việc quá hạn @if (overdueCount > 0 && !overdue) { <span class="chip chip-pink ms-1" style="font-size:.7rem">@overdueCount</span> }</span>
+            </label>
+        </form>
+        <span class="text-muted small">@Model.Count việc</span>
+    </div>
+</section>
+
+@if (Model.Count == 0 && string.IsNullOrEmpty(q) && assigneeId == null && priority == null && !overdue)
+{
+    <section class="panel">
+        <div class="empty-state py-5">
+            <div class="empty-icon ic-violet"><i class="fas fa-list-check"></i></div>
+            @if (isAdmin)
+            {
+                <h5>Chưa có công việc nào</h5>
+                <p>Giao việc đầu tiên cho nhân viên. Nếu chưa có nhân viên, hãy tạo tài khoản ở mục <a asp-controller="Users" asp-action="Index">Tài khoản</a>.</p>
+                <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-plus"></i> Giao việc mới</a>
+            }
+            else
+            {
+                <h5>Bạn chưa được giao việc nào</h5>
+                <p class="mb-0">Khi quản lý giao việc, công việc sẽ hiện ở đây.</p>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <div class="kanban" data-kanban data-admin="@(isAdmin ? "1" : "0")" data-move-url="@Url.Action("Move")">
+        @foreach (var col in columns)
+        {
+            var items = Model.Where(t => t.Status == col.Status).ToList();
+            <section class="kanban-col @col.Css" data-drop-status="@col.Status" aria-label="@WorkStatus.Label(col.Status)">
+                <header class="kanban-head">
+                    <span><i class="fas @col.Icon"></i> @WorkStatus.Label(col.Status)</span>
+                    <span class="kanban-count" data-col-count>@items.Count</span>
+                </header>
+                <div class="kanban-list" data-list>
+                    @foreach (var t in items)
+                    {
+                        var dueCls = t.Status == WorkStatus.Done ? "" : t.IsOverdue ? "chip-pink" : t.DueDate.Date == DateTime.Today ? "chip-amber" : "";
+                        <article class="task-card prio-@t.Priority.ToLower()" draggable="true" data-id="@t.Id" data-status="@t.Status" data-mine="@(t.AssigneeId == currentUserId ? "1" : "0")">
+                            <a asp-action="Detail" asp-route-id="@t.Id" class="task-title">@t.Title</a>
+                            <div class="task-meta">
+                                <span class="chip @dueCls"><i class="far fa-calendar"></i>@t.DueDate.ToString("dd/MM")@(t.IsOverdue ? " · quá hạn" : "")</span>
+                                @if (t.Priority is WorkPriority.High or WorkPriority.Urgent)
+                                {
+                                    <span class="chip @(t.Priority == WorkPriority.Urgent ? "chip-pink" : "chip-amber")"><i class="fas fa-flag"></i>@WorkPriority.Label(t.Priority)</span>
+                                }
+                            </div>
+                            <div class="task-foot">
+                                @if (isAdmin && t.Assignee != null)
+                                {
+                                    <span class="mini-avatar" title="@t.Assignee.DisplayName">@t.Assignee.DisplayName.Substring(0, 1).ToUpper()</span>
+                                    <span class="task-who text-truncate">@t.Assignee.DisplayName</span>
+                                }
+                                <span class="task-progress" title="Tiến độ @t.Progress%"><span style="width:@t.Progress%"></span></span>
+                                <span class="task-pct" data-pct>@t.Progress%</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+    <p class="form-hint mt-3"><i class="fas fa-hand-pointer me-1"></i>
+        @if (isAdmin)
+        {
+            @:Kéo thẻ sang cột khác để đổi trạng thái. Kéo từ "Chờ duyệt" sang "Hoàn thành" để duyệt, hoặc về "Đang làm" để yêu cầu làm lại.
+        }
+        else
+        {
+            @:Kéo thẻ sang cột khác để cập nhật. Khi xong việc, kéo sang "Chờ duyệt" để quản lý duyệt.
+        }
+    </p>
+}

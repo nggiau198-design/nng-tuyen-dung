@@ -1,0 +1,32 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = L["Lỗi"].Value;
+}
+
+<div class="container pt-5">
+    <div class="glass empty-state mt-4" data-reveal="zoom">
+        <div class="empty-icon ic-pink"><i class="fas fa-triangle-exclamation"></i></div>
+        <h5>@L["Đã xảy ra lỗi"]</h5>
+        <p>@L["Đã có lỗi khi xử lý yêu cầu của bạn."]</p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p><strong class="text-white">Request ID:</strong> <code>@Model.RequestId</code></p>
+        }
+
+        <a asp-controller="Home" asp-action="Index" class="btn-glow btn-sm-pill"><i class="fas fa-house"></i> @L["Về trang chủ"]</a>
+
+        <div class="text-start mx-auto mt-5" style="max-width:640px;color:var(--text-3);font-size:.88rem">
+            <h6 class="text-white">Development Mode</h6>
+            <p>
+                Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
+            </p>
+            <p class="mb-0">
+                <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
+                It can result in displaying sensitive information from exceptions to end users.
+                For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
+                and restarting the app.
+            </p>
+        </div>
+    </div>
+</div>

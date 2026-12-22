@@ -1,0 +1,16 @@
+@* Applies the saved look (mode / colour theme / motion) before first paint so the page never flashes. *@
+<meta name="theme-color" content="#0b0a1f" />
+<script>
+    (function () {
+        var d = document.documentElement, s = {};
+        try { s = JSON.parse(localStorage.getItem('nng-ui') || '{}'); } catch (e) { }
+        var mode = s.mode || 'dark';
+        var light = mode === 'light' || (mode === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+        d.setAttribute('data-theme', light ? 'light' : 'dark');
+        d.setAttribute('data-accent', s.accent || 'aurora');
+        if (s.motion === 'off') d.setAttribute('data-motion', 'off');
+        d.classList.add('js');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = light ? '#f6f6fb' : '#0b0a1f';
+    })();
+</script>

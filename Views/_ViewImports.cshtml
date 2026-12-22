@@ -1,0 +1,6 @@
+@using WebApplication1
+@using WebApplication1.Models
+@using WebApplication1.Services
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@* L["Vietnamese text"] → translation for the current language (Resources/SharedResource.en.resx) *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> L

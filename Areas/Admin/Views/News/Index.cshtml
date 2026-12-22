@@ -1,0 +1,88 @@
+@model List<WebApplication1.Models.News>
+@{
+    ViewData["Title"] = "Tin tức";
+    ViewData["Crumb"] = "Quản lý";
+}
+
+@section Actions {
+    <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-pen"></i> Viết tin mới</a>
+}
+
+<section class="panel p-0" data-reveal>
+    <div class="panel-head">
+        <form method="get" class="search-mini">
+            <i class="fas fa-magnifying-glass"></i>
+            <input name="q" value="@ViewBag.Query" class="form-control" placeholder="Tìm theo tiêu đề, tóm tắt..." />
+        </form>
+        <span class="text-muted small">@Model.Count bài viết</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state py-5">
+            <div class="empty-icon ic-cyan"><i class="fas fa-newspaper"></i></div>
+            <h5>Chưa có bài viết nào</h5>
+            <p>Viết tin đầu tiên để hiển thị trên trang Tin tức.</p>
+            <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-pen"></i> Viết tin mới</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Bài viết</th>
+                        <th>Ngày đăng</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var n in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="thumb-sm">
+                                        @if (!string.IsNullOrEmpty(n.ThumbnailUrl))
+                                        {
+                                            <img src="@n.ThumbnailUrl" alt="" loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <i class="far fa-image"></i>
+                                        }
+                                    </span>
+                                    <span class="min-w-0">
+                                        <a asp-action="Edit" asp-route-id="@n.Id" class="cell-title">@n.Title</a>
+                                        <span class="cell-sub d-block text-truncate" style="max-width:420px">@n.Summary</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="text-nowrap">@n.PublishedAt.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <form method="post" asp-action="TogglePublished" asp-route-id="@n.Id">
+                                    <button type="submit" class="switch switch-btn" title="@(n.IsPublished ? "Bấm để ẩn" : "Bấm để hiển thị")">
+                                        <span class="switch-track @(n.IsPublished ? "on" : "")"></span>
+                                        <span>@(n.IsPublished ? "Hiển thị" : "Đã ẩn")</span>
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (n.IsPublished)
+                                {
+                                    <a asp-area="" asp-controller="News" asp-action="Detail" asp-route-id="@n.Id" target="_blank" class="icon-btn" title="Xem trên website"><i class="fas fa-eye"></i></a>
+                                }
+                                <a asp-action="Edit" asp-route-id="@n.Id" class="icon-btn" title="Sửa"><i class="fas fa-pen"></i></a>
+                                <form method="post" asp-action="Delete" asp-route-id="@n.Id" class="d-inline" data-confirm="Xóa bài viết &quot;@n.Title&quot;?">
+                                    <button type="submit" class="icon-btn danger" title="Xóa"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

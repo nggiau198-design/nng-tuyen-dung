@@ -1,0 +1,70 @@
+@model Faq
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Thêm câu hỏi" : "Sửa câu hỏi";
+    ViewData["Crumb"] = "Hỏi đáp (chatbox)";
+}
+
+@section Actions {
+    <a asp-action="Index" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Danh sách</a>
+}
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : (int?)Model.Id)" data-loading="Đang lưu..." data-dirty-guard>
+    @if (ViewBag.FromQuestion is int fromQuestion)
+    {
+        <input type="hidden" name="fromQuestion" value="@fromQuestion" />
+        <div class="form-hint mb-3"><i class="fas fa-circle-info me-1"></i>Tạo từ câu khách đã hỏi. Hãy viết câu trả lời, điền bản ngôn ngữ còn lại nếu cần, và rút gọn từ khóa thành vài cụm chính.</div>
+    }
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel" data-reveal>
+                <h2 class="panel-title">Tiếng Việt</h2>
+                <div class="mb-3">
+                    <label asp-for="Question" class="form-label"></label>
+                    <input asp-for="Question" class="form-control form-control-lg" placeholder="VD: Làm sao để ứng tuyển?" />
+                    <span asp-validation-for="Question" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Answer" class="form-label"></label>
+                    <textarea asp-for="Answer" class="form-control" rows="4" data-autosize placeholder="Câu trả lời chatbox sẽ gửi cho khách"></textarea>
+                    <span asp-validation-for="Answer" class="field-error"></span>
+                </div>
+            </section>
+
+            <section class="panel mt-4" data-reveal>
+                <h2 class="panel-title"><img src="https://flagcdn.com/w20/gb.png" width="18" alt="" class="me-2" style="border-radius:3px" />Bản tiếng Anh <span class="text-muted text-lowercase">(không bắt buộc)</span></h2>
+                <div class="form-hint mt-0 mb-3">Dùng khi khách xem web bằng English. Để trống thì chatbox trả lời bản tiếng Việt.</div>
+                <div class="mb-3">
+                    <label asp-for="QuestionEn" class="form-label"></label>
+                    <input asp-for="QuestionEn" class="form-control" placeholder="e.g. How do I apply?" />
+                </div>
+                <div>
+                    <label asp-for="AnswerEn" class="form-label"></label>
+                    <textarea asp-for="AnswerEn" class="form-control" rows="3" data-autosize></textarea>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="panel sticky-panel" data-reveal="right">
+                <h2 class="panel-title">Cách chatbox nhận ra câu hỏi</h2>
+                <div class="mb-3">
+                    <label asp-for="Keywords" class="form-label"></label>
+                    <textarea asp-for="Keywords" class="form-control" rows="4" data-autosize placeholder="ứng tuyển, nộp hồ sơ, apply, cv"></textarea>
+                    <div class="form-hint">Các từ/cụm từ khách hay dùng, cách nhau bởi dấu phẩy, cả tiếng Việt lẫn tiếng Anh. Có dấu hay không dấu đều được.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="SortOrder" class="form-label"></label>
+                    <input asp-for="SortOrder" type="number" min="0" class="form-control" />
+                    <div class="form-hint">Số nhỏ hiện trước trong các câu gợi ý.</div>
+                </div>
+                <label class="switch mb-4">
+                    <input asp-for="IsActive" type="checkbox" />
+                    <span class="switch-track"></span>
+                    <span>Dùng trong chatbox</span>
+                </label>
+                <button type="submit" class="btn-glow w-100"><i class="fas fa-check"></i> @(isNew ? "Thêm câu hỏi" : "Lưu thay đổi")</button>
+            </section>
+        </div>
+    </div>
+</form>

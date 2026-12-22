@@ -1,0 +1,83 @@
+@model WebApplication1.Models.Job
+@{
+    var title = Lang.Pick(Model.Title, Model.TitleEn);
+    ViewData["Title"] = title;
+    var daysLeft = (Model.Deadline.Date - DateTime.Today).Days;
+}
+
+<div class="container pt-5">
+    <a asp-action="Index" class="back-link" data-reveal><i class="fas fa-arrow-left"></i> @L["Tất cả việc làm"]</a>
+
+    <div class="row g-4">
+        <div class="col-lg-8" data-stagger>
+            <div class="glass spotlight detail-hero" data-reveal>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="chip chip-violet"><i class="fas fa-layer-group"></i>@L[Model.Department]</span>
+                    @if (daysLeft >= 0 && daysLeft <= 7)
+                    {
+                        <span class="chip chip-amber"><i class="fas fa-fire"></i>@(daysLeft == 0 ? L["Hết hạn hôm nay"] : L["Còn {0} ngày", daysLeft])</span>
+                    }
+                </div>
+                <h1>@title</h1>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="chip"><i class="fas fa-location-dot"></i>@L[Model.Location]</span>
+                    <span class="chip chip-green"><i class="fas fa-money-bill-wave"></i>@Lang.Pick(Model.SalaryRange, Model.SalaryRangeEn)</span>
+                    <span class="chip"><i class="far fa-clock"></i>@L["Hạn nộp:"] @Lang.Date(Model.Deadline)</span>
+                </div>
+            </div>
+
+            <section class="glass detail-section" data-reveal>
+                <h5><span class="feat-icon ic-cyan"><i class="fas fa-file-lines"></i></span>@L["Mô tả công việc"]</h5>
+                <p class="body">@Lang.Pick(Model.Description, Model.DescriptionEn)</p>
+            </section>
+
+            <section class="glass detail-section" data-reveal>
+                <h5><span class="feat-icon ic-pink"><i class="fas fa-list-check"></i></span>@L["Yêu cầu"]</h5>
+                <p class="body">@Lang.Pick(Model.Requirements, Model.RequirementsEn)</p>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="glass spotlight apply-card" data-reveal="right">
+                <h5>@L["Ứng tuyển ngay"]</h5>
+                <p class="sub">@L["Điền thông tin bên dưới, chúng tôi sẽ liên hệ sớm nhất."]</p>
+                <form method="post" asp-action="Apply" enctype="multipart/form-data" data-loading="@L["Đang gửi..."]">
+                    <input type="hidden" name="JobId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label" for="FullName">@L["Họ tên"] *</label>
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                            <input id="FullName" name="FullName" class="form-control" placeholder="@L["Nguyễn Văn A"]" autocomplete="name" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="Email">Email *</label>
+                        <div class="input-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input id="Email" name="Email" type="email" class="form-control" placeholder="@L["ban@example.com"]" autocomplete="email" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="Phone">@L["Số điện thoại"]</label>
+                        <div class="input-icon">
+                            <i class="fas fa-phone"></i>
+                            <input id="Phone" name="Phone" type="tel" class="form-control" placeholder="09xx xxx xxx" autocomplete="tel" />
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">@L["CV (PDF/Word)"]</label>
+                        <label class="file-drop" data-change-text="@L["Bấm để đổi file"]">
+                            <span class="fd-icon ic-violet"><i class="fas fa-cloud-arrow-up"></i></span>
+                            <span>
+                                <span class="fd-title d-block">@L["Chọn hoặc kéo thả CV"]</span>
+                                <span class="fd-sub d-block">.pdf, .doc, .docx</span>
+                            </span>
+                            <input name="cvFile" type="file" accept=".pdf,.doc,.docx" />
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-glow w-100">@L["Nộp hồ sơ"] <i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

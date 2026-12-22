@@ -1,0 +1,7 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<div class="status-tabs mb-4" data-reveal>
+    <a asp-controller="HomeContent" asp-action="Index" class="status-tab @(controller == "HomeContent" ? "active" : "")"><i class="fas fa-font"></i> Chữ &amp; số liệu</a>
+    <a asp-controller="Slides" asp-action="Index" class="status-tab @(controller == "Slides" ? "active" : "")"><i class="fas fa-images"></i> Slider ảnh</a>
+</div>

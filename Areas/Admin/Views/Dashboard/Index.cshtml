@@ -1,0 +1,80 @@
+@model List<JobApplication>
+@{
+    ViewData["Title"] = "Tổng quan";
+    ViewData["Crumb"] = $"Xin chào, {User.Identity?.Name}";
+}
+
+@section Actions {
+    <a asp-controller="Jobs" asp-action="Create" class="btn-ghost btn-sm-pill"><i class="fas fa-plus"></i> Việc làm</a>
+    <a asp-controller="News" asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-pen"></i> Viết tin</a>
+}
+
+<div class="row g-3 mb-4" data-stagger>
+    <div class="col-sm-6 col-xl-3" data-reveal>
+        <a asp-controller="Jobs" asp-action="Index" class="glass glass-hover spotlight kpi">
+            <span class="feat-icon ic-violet"><i class="fas fa-briefcase"></i></span>
+            <span class="kpi-num" data-count="@ViewBag.OpenJobs">@ViewBag.OpenJobs</span>
+            <span class="kpi-lbl">Vị trí đang tuyển <span class="text-muted">/ @ViewBag.TotalJobs</span></span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3" data-reveal>
+        <a asp-controller="News" asp-action="Index" class="glass glass-hover spotlight kpi">
+            <span class="feat-icon ic-cyan"><i class="fas fa-newspaper"></i></span>
+            <span class="kpi-num" data-count="@ViewBag.PublishedNews">@ViewBag.PublishedNews</span>
+            <span class="kpi-lbl">Tin đang hiển thị <span class="text-muted">/ @ViewBag.TotalNews</span></span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3" data-reveal>
+        <a asp-controller="Applications" asp-action="Index" class="glass glass-hover spotlight kpi">
+            <span class="feat-icon ic-green"><i class="fas fa-file-lines"></i></span>
+            <span class="kpi-num" data-count="@ViewBag.TotalApplications">@ViewBag.TotalApplications</span>
+            <span class="kpi-lbl">Tổng hồ sơ ứng tuyển</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3" data-reveal>
+        <a asp-controller="Applications" asp-action="Index" asp-route-status="@ApplicationStatus.Pending" class="glass glass-hover spotlight kpi">
+            <span class="feat-icon ic-amber"><i class="fas fa-hourglass-half"></i></span>
+            <span class="kpi-num" data-count="@ViewBag.PendingApplications">@ViewBag.PendingApplications</span>
+            <span class="kpi-lbl">Hồ sơ chờ xét</span>
+        </a>
+    </div>
+</div>
+
+<section class="panel p-0" data-reveal>
+    <div class="panel-head">
+        <h2>Hồ sơ mới nhất</h2>
+        <a asp-controller="Applications" asp-action="Index" class="small">Xem tất cả <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state py-5">
+            <div class="empty-icon ic-violet"><i class="fas fa-inbox"></i></div>
+            <h5>Chưa có hồ sơ nào</h5>
+            <p class="mb-0">Hồ sơ ứng viên nộp trên website sẽ hiện ở đây.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Ứng viên</th><th>Vị trí</th><th>Ngày nộp</th><th>Trạng thái</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="cell-title">@a.FullName</div>
+                                <div class="cell-sub">@a.Email</div>
+                            </td>
+                            <td>@(a.Job?.Title ?? "—")</td>
+                            <td class="text-nowrap">@a.AppliedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><partial name="_StatusChip" model="a.Status" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

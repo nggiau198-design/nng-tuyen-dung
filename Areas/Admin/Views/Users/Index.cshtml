@@ -1,0 +1,61 @@
+@model List<AdminUser>
+@{
+    ViewData["Title"] = "Tài khoản";
+    ViewData["Crumb"] = "Đội ngũ";
+    var openTasks = (Dictionary<int, int>)ViewBag.OpenTasks;
+    var currentUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : 0;
+}
+
+@section Actions {
+    <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-user-plus"></i> Tạo tài khoản</a>
+}
+
+<section class="panel p-0" data-reveal>
+    <div class="panel-head">
+        <h2>Quản trị viên &amp; nhân viên</h2>
+        <span class="text-muted small">@Model.Count(u => u.IsActive) đang hoạt động · @Model.Count(u => !u.IsActive) đã khóa</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Người dùng</th><th>Tên đăng nhập</th><th>Vai trò</th><th class="text-center">Việc đang mở</th><th>Trạng thái</th><th class="text-end"></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr class="@(u.IsActive ? "" : "row-off")">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="mini-avatar">@u.DisplayName.Substring(0, 1).ToUpper()</span>
+                                <span class="min-w-0">
+                                    <a asp-action="Edit" asp-route-id="@u.Id" class="cell-title d-block">@u.DisplayName @if (u.Id == currentUserId) { <span class="chip ms-1" style="font-size:.7rem">bạn</span> }</a>
+                                    <span class="cell-sub">@(u.Department ?? "")@(string.IsNullOrEmpty(u.Email) ? "" : (string.IsNullOrEmpty(u.Department) ? "" : " · ") + u.Email)</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td><code>@u.Username</code></td>
+                        <td><span class="chip @(u.Role == Roles.Admin ? "chip-violet" : "")">@Roles.Label(u.Role)</span></td>
+                        <td class="text-center">
+                            @if (openTasks.GetValueOrDefault(u.Id) is int n && n > 0)
+                            {
+                                <a asp-controller="Tasks" asp-action="Index" asp-route-assigneeId="@u.Id" class="count-pill">@n</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">0</span>
+                            }
+                        </td>
+                        <td>@(u.IsActive ? "Hoạt động" : "Đã khóa")</td>
+                        <td class="text-end text-nowrap">
+                            @if (u.Role == Roles.Staff && u.IsActive)
+                            {
+                                <a asp-controller="Tasks" asp-action="Create" asp-route-assigneeId="@u.Id" class="icon-btn" title="Giao việc"><i class="fas fa-plus"></i></a>
+                                <a asp-controller="Kpi" asp-action="Person" asp-route-id="@u.Id" class="icon-btn" title="KPI"><i class="fas fa-chart-simple"></i></a>
+                            }
+                            <a asp-action="Edit" asp-route-id="@u.Id" class="icon-btn" title="Sửa"><i class="fas fa-pen"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<p class="form-hint mt-3"><i class="fas fa-circle-info me-1"></i>Nhân viên đăng nhập ở cùng trang đăng nhập quản trị (/Admin), chỉ thấy việc và KPI của mình. Tài khoản không xóa được mà chỉ khóa, để giữ lịch sử công việc.</p>

@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<section class="panel">
+    <div class="empty-state py-5">
+        <div class="empty-icon ic-amber"><i class="fas fa-lock"></i></div>
+        <h5>Bạn không có quyền xem trang này</h5>
+        <p>Trang này chỉ dành cho quản trị viên.</p>
+        <a asp-controller="Tasks" asp-action="Index" class="btn-glow btn-sm-pill"><i class="fas fa-list-check"></i> Về công việc của tôi</a>
+    </div>
+</section>

@@ -1,0 +1,13 @@
+@model double?
+@* A score bar with its percentage; "—" when there is no data yet *@
+@if (Model is double s)
+{
+    var pct = (int)Math.Round(s * 100);
+    var cls = s >= 0.9 ? "good" : s >= 0.75 ? "ok" : s >= 0.5 ? "warn" : "bad";
+    <span class="score-bar @cls" title="@pct%"><span style="--w:@pct%"></span></span>
+    <span class="score-pct">@pct%</span>
+}
+else
+{
+    <span class="text-muted small">—</span>
+}

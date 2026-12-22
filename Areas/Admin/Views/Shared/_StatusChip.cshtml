@@ -1,0 +1,13 @@
+@model string
+@{
+    var cls = Model switch
+    {
+        "Chờ xét" => "chip-amber",
+        "Đã liên hệ" => "chip-violet",
+        "Phỏng vấn" => "chip-violet",
+        "Đạt" => "chip-green",
+        "Không đạt" => "chip-pink",
+        _ => ""
+    };
+}
+<span class="chip @cls">@Model</span>

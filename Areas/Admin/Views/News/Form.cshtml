@@ -1,0 +1,101 @@
+@model WebApplication1.Models.News
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Viết tin mới" : Model.Title;
+    ViewData["Crumb"] = isNew ? "Tin tức" : "Tin tức · Chỉnh sửa";
+    var hasThumb = !string.IsNullOrEmpty(Model.ThumbnailUrl);
+}
+
+@section Head {
+    <link href="https://cdn.jsdelivr.net/npm/quill@@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+}
+
+@section Actions {
+    <a asp-action="Index" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Danh sách</a>
+}
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : (int?)Model.Id)"
+      enctype="multipart/form-data" data-loading="Đang lưu..." data-dirty-guard>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel" data-reveal>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control form-control-lg" placeholder="Tiêu đề bài viết" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Summary" class="form-label"></label>
+                    <textarea asp-for="Summary" class="form-control" rows="2" data-autosize placeholder="1–2 câu hiển thị ở danh sách tin và đầu bài viết"></textarea>
+                    <span asp-validation-for="Summary" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Content" class="form-label"></label>
+                    <div class="editor" data-editor="#Content" data-upload-url="@Url.Action("UploadImage")"></div>
+                    <textarea asp-for="Content" class="form-control editor-source" rows="14" placeholder="Nội dung bài viết (có thể dùng HTML)"></textarea>
+                    <span asp-validation-for="Content" class="field-error"></span>
+                </div>
+            </section>
+
+            <section class="panel mt-4" data-reveal>
+                <h2 class="panel-title"><img src="https://flagcdn.com/w20/gb.png" width="18" alt="" class="me-2" style="border-radius:3px" />Bản tiếng Anh <span class="text-muted text-lowercase">(không bắt buộc)</span></h2>
+                <div class="form-hint mt-0 mb-3">Hiện khi khách chọn English. Ô nào để trống thì website dùng bản tiếng Việt.</div>
+                <div class="mb-3">
+                    <label asp-for="TitleEn" class="form-label"></label>
+                    <input asp-for="TitleEn" class="form-control" placeholder="Article title in English" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="SummaryEn" class="form-label"></label>
+                    <textarea asp-for="SummaryEn" class="form-control" rows="2" data-autosize placeholder="1–2 sentences"></textarea>
+                </div>
+                <div>
+                    <label asp-for="ContentEn" class="form-label"></label>
+                    <div class="editor" data-editor="#ContentEn" data-upload-url="@Url.Action("UploadImage")" data-placeholder="Write the article in English..."></div>
+                    <textarea asp-for="ContentEn" class="form-control editor-source" rows="10" placeholder="Article content (HTML allowed)"></textarea>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="panel sticky-panel" data-reveal="right">
+                <h2 class="panel-title">Xuất bản</h2>
+                <div class="mb-3">
+                    <label asp-for="PublishedAt" class="form-label"></label>
+                    <input asp-for="PublishedAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="PublishedAt" class="field-error"></span>
+                </div>
+                <label class="switch mb-4">
+                    <input asp-for="IsPublished" type="checkbox" />
+                    <span class="switch-track"></span>
+                    <span>Hiển thị trên website</span>
+                </label>
+
+                <label class="form-label d-block">Ảnh bìa</label>
+                <div class="thumb-picker @(hasThumb ? "has-image" : "")" data-thumb-picker>
+                    <img src="@(hasThumb ? Model.ThumbnailUrl : "")" alt="" class="thumb-preview" />
+                    <label class="thumb-drop">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                        <span>Chọn hoặc kéo thả ảnh</span>
+                        <small>JPG, PNG, WEBP · tối đa 5 MB</small>
+                        <input type="file" name="thumbnailFile" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                    </label>
+                    <button type="button" class="thumb-remove" data-thumb-remove title="Bỏ ảnh bìa"><i class="fas fa-xmark"></i></button>
+                    <input type="hidden" asp-for="ThumbnailUrl" />
+                    <input type="hidden" name="removeThumbnail" value="false" />
+                </div>
+                <span asp-validation-for="ThumbnailUrl" class="field-error"></span>
+
+                <button type="submit" class="btn-glow w-100 mt-4"><i class="fas fa-check"></i> @(isNew ? "Đăng tin" : "Lưu thay đổi")</button>
+                @if (!isNew && Model.IsPublished)
+                {
+                    <a asp-area="" asp-controller="News" asp-action="Detail" asp-route-id="@Model.Id" target="_blank" class="btn-ghost w-100 mt-2"><i class="fas fa-eye"></i> Xem trên website</a>
+                }
+            </section>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/quill@@2.0.3/dist/quill.js"></script>
+    <script src="~/js/admin-editor.js" asp-append-version="true"></script>
+}

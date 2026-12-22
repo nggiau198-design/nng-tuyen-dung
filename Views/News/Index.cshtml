@@ -1,0 +1,55 @@
+@model List<WebApplication1.Models.News>
+@{
+    ViewData["Title"] = L["Tin tức"].Value;
+}
+
+<div class="container">
+    <header class="page-head" data-stagger>
+        <p class="eyebrow" data-reveal>@L["Bản tin NNG"]</p>
+        <h1 data-reveal>@L["Tin tức"] <span class="text-grad">@L["& Sự kiện"]</span></h1>
+        <p data-reveal>@L["Cập nhật những hoạt động, câu chuyện và cột mốc mới nhất của chúng tôi."]</p>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="glass empty-state" data-reveal="zoom">
+            <div class="empty-icon ic-cyan"><i class="fas fa-newspaper"></i></div>
+            <h5>@L["Chưa có tin tức nào"]</h5>
+            <p>@L["Hãy quay lại sau nhé!"]</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4" data-stagger>
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var n = Model[i];
+                var featured = i == 0;
+                <div class="@(featured ? "col-12 news-featured" : "col-md-6 col-lg-4")" data-reveal>
+                    <a asp-action="Detail" asp-route-id="@n.Id" class="glass glass-hover spotlight news-card">
+                        <div class="news-thumb vt-morph" data-reveal="image" data-parallax style="view-transition-name: news-@n.Id">
+                            @if (!string.IsNullOrEmpty(n.ThumbnailUrl))
+                            {
+                                <img src="@n.ThumbnailUrl" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="thumb-fallback"><i class="far fa-newspaper"></i></div>
+                            }
+                        </div>
+                        <div class="news-body">
+                            @if (featured)
+                            {
+                                <div class="mb-3"><span class="chip chip-pink"><i class="fas fa-star"></i>@L["Mới nhất"]</span></div>
+                            }
+                            <div class="news-date"><i class="far fa-calendar"></i>@Lang.Date(n.PublishedAt)</div>
+                            <h3 class="news-title">@Lang.Pick(n.Title, n.TitleEn)</h3>
+                            <p class="news-summary">@Lang.Pick(n.Summary, n.SummaryEn)</p>
+                            <span class="read-more">@L["Đọc tiếp"] <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,77 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Đăng nhập — Quản trị NNG</title>
+    <partial name="_ThemeHead" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <div class="aurora" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="auth-theme"><partial name="_ThemeControls" model="@("down")" /></div>
+
+    <main class="auth-wrap">
+        <div class="glass spotlight auth-card" data-reveal="zoom">
+            <a href="/" class="brand mb-4"><span class="brand-mark">N</span> Công ty NNG</a>
+            <h1 class="auth-title">Chào mừng trở lại</h1>
+            <p class="auth-sub">Đăng nhập để quản lý nội dung website.</p>
+
+            <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" data-loading="Đang đăng nhập...">
+                <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+                @if (TempData["Error"] is string expired)
+                {
+                    @* Set by AntiforgeryFailureFilter when the page was open across a restart *@
+                    <div class="form-alert"><ul><li>@expired</li></ul></div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label"></label>
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                        <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
+                    </div>
+                    <span asp-validation-for="Username" class="field-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <button type="button" class="pw-toggle" data-pw-toggle aria-label="Hiện mật khẩu"><i class="far fa-eye"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <label class="switch mb-4">
+                    <input asp-for="RememberMe" type="checkbox" />
+                    <span class="switch-track"></span>
+                    <span>Ghi nhớ đăng nhập</span>
+                </label>
+                <button type="submit" class="btn-glow w-100">Đăng nhập <i class="fas fa-arrow-right"></i></button>
+            </form>
+        </div>
+        <a href="/" class="back-link mt-4"><i class="fas fa-arrow-left"></i> Về trang chủ</a>
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+</body>
+</html>

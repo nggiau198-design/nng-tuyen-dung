@@ -1,0 +1,83 @@
+@model UserFormModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Tạo tài khoản" : $"Tài khoản {Model.FullName}";
+    ViewData["Crumb"] = "Đội ngũ · Tài khoản";
+}
+
+@section Actions {
+    <a asp-action="Index" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Danh sách</a>
+}
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : (int?)Model.Id)" data-loading="Đang lưu..." data-dirty-guard autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel" data-reveal>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A" />
+                        <span asp-validation-for="FullName" class="field-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Username" class="form-label"></label>
+                        @if (isNew)
+                        {
+                            <input asp-for="Username" class="form-control" placeholder="nguyenvana" autocomplete="off" />
+                            <span asp-validation-for="Username" class="field-error"></span>
+                        }
+                        else
+                        {
+                            <input value="@Model.Username" class="form-control" disabled />
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="ten@congty.vn" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Department" class="form-label"></label>
+                        <input asp-for="Department" class="form-control" placeholder="VD: Nhân sự" list="departments" />
+                        <datalist id="departments"><option value="Nhân sự"></option><option value="IT"></option><option value="Design"></option><option value="Kinh doanh"></option><option value="Marketing"></option></datalist>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="panel sticky-panel" data-reveal="right">
+                <div class="mb-3">
+                    <label asp-for="Role" class="form-label"></label>
+                    <div class="seg mb-1" role="radiogroup">
+                        <label class="seg-opt"><input type="radio" name="Role" value="@Roles.Staff" checked="@(Model.Role != Roles.Admin)" /><span><i class="fas fa-user"></i>Nhân viên</span></label>
+                        <label class="seg-opt"><input type="radio" name="Role" value="@Roles.Admin" checked="@(Model.Role == Roles.Admin)" /><span><i class="fas fa-user-shield"></i>Quản trị</span></label>
+                    </div>
+                    <div class="form-hint">Nhân viên chỉ thấy việc và KPI của mình. Quản trị có toàn quyền.</div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">@(isNew ? "Mật khẩu" : "Đặt mật khẩu mới")</label>
+                    <div class="input-icon">
+                        <i class="fas fa-key"></i>
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="@(isNew ? "Ít nhất 8 ký tự" : "Để trống nếu không đổi")" />
+                        <button type="button" class="pw-toggle" data-pw-toggle aria-label="Hiện mật khẩu"><i class="far fa-eye"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                @if (!isNew)
+                {
+                    <label class="switch mb-3">
+                        <input asp-for="IsActive" type="checkbox" />
+                        <span class="switch-track"></span>
+                        <span>Cho phép đăng nhập</span>
+                    </label>
+                }
+                else
+                {
+                    <input type="hidden" name="IsActive" value="true" />
+                }
+                <button type="submit" class="btn-glow w-100 mt-2"><i class="fas fa-check"></i> @(isNew ? "Tạo tài khoản" : "Lưu thay đổi")</button>
+            </section>
+        </div>
+    </div>
+</form>

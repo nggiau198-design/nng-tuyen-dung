@@ -1,0 +1,132 @@
+@model Interview
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Đặt lịch phỏng vấn" : "Sửa lịch phỏng vấn";
+    ViewData["Crumb"] = "Quản lý · Lịch phỏng vấn";
+    var people = (List<AdminUser>)ViewBag.People;
+    var apps = (List<JobApplication>)ViewBag.Applications;
+    string? conflict = ViewBag.Conflict;
+    var durations = new[] { 15, 30, 45, 60, 90, 120, 180 };
+    if (!durations.Contains(Model.DurationMinutes)) durations = durations.Append(Model.DurationMinutes).Order().ToArray();
+    var placeholders = new Dictionary<string, string>
+    {
+        [InterviewMode.Onsite] = "VD: Phòng họp tầng 3, 123 Nguyễn Huệ",
+        [InterviewMode.Online] = "VD: https://meet.google.com/abc-defg-hij",
+        [InterviewMode.Phone] = "VD: Gọi số của ứng viên",
+    };
+}
+
+@section Actions {
+    <a asp-action="@(isNew ? "Index" : "Detail")" asp-route-id="@(isNew ? null : (int?)Model.Id)" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Quay lại</a>
+}
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : (int?)Model.Id)" data-loading="Đang lưu..." data-dirty-guard>
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+    @if (conflict != null)
+    {
+        <label class="conflict-ok mb-3">
+            <input type="checkbox" name="ignoreConflict" value="true" />
+            <span>Tôi biết bị trùng, <strong>vẫn đặt lịch</strong></span>
+        </label>
+    }
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel" data-reveal>
+                <div class="mb-3">
+                    <label asp-for="ApplicationId" class="form-label"></label>
+                    <select asp-for="ApplicationId" class="form-select form-select-lg">
+                        <option value="0">— Chọn hồ sơ ứng viên —</option>
+                        @foreach (var g in apps.GroupBy(a => a.Job?.Title ?? "Khác"))
+                        {
+                            <optgroup label="@g.Key">
+                                @foreach (var a in g)
+                                {
+                                    <option value="@a.Id" selected="@(Model.ApplicationId == a.Id)">@a.FullName · @a.Status · nộp @a.AppliedAt.ToString("dd/MM")</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <span asp-validation-for="ApplicationId" class="field-error"></span>
+                    @if (apps.Count == 0)
+                    {
+                        <div class="form-hint">Chưa có hồ sơ ứng tuyển nào.</div>
+                    }
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="StartAt" class="form-label">Ngày giờ bắt đầu</label>
+                        <input type="datetime-local" name="StartAt" id="StartAt" class="form-control" step="300" required
+                               value="@(Model.StartAt == default ? "" : Model.StartAt.ToString("yyyy-MM-ddTHH:mm"))" />
+                        <span asp-validation-for="StartAt" class="field-error"></span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="DurationMinutes" class="form-label"></label>
+                        <select asp-for="DurationMinutes" class="form-select">
+                            @foreach (var d in durations)
+                            {
+                                <option value="@d" selected="@(Model.DurationMinutes == d)">@(d < 60 ? $"{d} phút" : d % 60 == 0 ? $"{d / 60} giờ" : $"{d / 60} giờ {d % 60}")</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DurationMinutes" class="field-error"></span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="Round" class="form-label"></label>
+                        <input asp-for="Round" type="number" min="1" max="10" class="form-control" />
+                        <span asp-validation-for="Round" class="field-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Mode" class="form-label"></label>
+                    <div class="seg seg-3" role="radiogroup">
+                        @foreach (var m in InterviewMode.All)
+                        {
+                            <label class="seg-opt"><input type="radio" name="Mode" value="@m" checked="@(Model.Mode == m)" data-placeholder="@placeholders[m]" /><span><i class="fas @InterviewMode.Icon(m)"></i>@InterviewMode.Label(m)</span></label>
+                        }
+                    </div>
+                    <span asp-validation-for="Mode" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Location" class="form-label"></label>
+                    <input asp-for="Location" class="form-control" placeholder="@placeholders.GetValueOrDefault(Model.Mode, "")" data-location />
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="panel sticky-panel" data-reveal="right">
+                <div class="mb-3">
+                    <label asp-for="InterviewerId" class="form-label"></label>
+                    <select asp-for="InterviewerId" class="form-select">
+                        <option value="">— Chưa phân công —</option>
+                        @foreach (var p in people)
+                        {
+                            <option value="@p.Id" selected="@(Model.InterviewerId == p.Id)">@p.DisplayName@(string.IsNullOrEmpty(p.Department) ? "" : $" · {p.Department}")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="InterviewerId" class="field-error"></span>
+                    <div class="form-hint">Nhân viên được chọn sẽ thấy lịch này và ghi được kết quả.</div>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Note" class="form-label"></label>
+                    <textarea asp-for="Note" class="form-control" rows="4" data-autosize maxlength="2000" placeholder="Câu hỏi cần hỏi, điểm cần kiểm tra..."></textarea>
+                </div>
+                @if (isNew)
+                {
+                    <div class="form-hint mb-3"><i class="fas fa-circle-info me-1"></i>Hồ sơ đang "Chờ xét" hoặc "Đã liên hệ" sẽ tự chuyển sang "Phỏng vấn".</div>
+                }
+                <button type="submit" class="btn-glow w-100"><i class="fas fa-check"></i> @(isNew ? "Đặt lịch" : "Lưu thay đổi")</button>
+            </section>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // The location hint follows the chosen interview type
+        document.querySelectorAll('input[name="Mode"]').forEach(r => r.addEventListener('change', () => {
+            document.querySelector('[data-location]').placeholder = r.dataset.placeholder;
+        }));
+    </script>
+}

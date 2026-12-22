@@ -1,0 +1,23 @@
+@if (TempData["Success"] != null || TempData["Error"] != null)
+{
+    <div class="toast-stack" role="status" aria-live="polite">
+        @if (TempData["Success"] != null)
+        {
+            <div class="toast-glass" data-autohide="5000">
+                <span class="t-icon ic-green"><i class="fas fa-check"></i></span>
+                <span>@TempData["Success"]</span>
+                <button type="button" class="t-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button>
+                <span class="t-bar"></span>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="toast-glass toast-error" data-autohide="7000">
+                <span class="t-icon ic-pink"><i class="fas fa-triangle-exclamation"></i></span>
+                <span>@TempData["Error"]</span>
+                <button type="button" class="t-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button>
+                <span class="t-bar"></span>
+            </div>
+        }
+    </div>
+}

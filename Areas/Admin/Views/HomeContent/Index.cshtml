@@ -1,0 +1,74 @@
+@model WebApplication1.Services.SiteContentService
+@using WebApplication1.Services
+@{
+    ViewData["Title"] = "Nội dung trang chủ";
+    ViewData["Crumb"] = "Trang chủ";
+    var overrides = Model.Overrides();
+    var groups = SiteContentService.Fields.GroupBy(f => f.Group);
+    var editedCount = overrides.Count;
+}
+
+@section Actions {
+    <a href="/" target="_blank" rel="noopener" class="btn-ghost btn-sm-pill"><i class="fas fa-eye"></i> Xem trang chủ</a>
+}
+
+<partial name="_HomeTabs" />
+
+<div class="form-hint mb-4" data-reveal>
+    <i class="fas fa-circle-info me-1"></i>
+    Ô để trống sẽ dùng chữ mặc định (chữ mờ trong ô). <strong>Bấm đúp vào ô trống</strong> để chép chữ mặc định ra rồi sửa.
+    Hiện có <strong>@editedCount</strong> mục đã sửa.
+</div>
+
+<form method="post" asp-action="Index" data-loading="Đang lưu..." data-dirty-guard>
+    @foreach (var g in groups)
+    {
+        <section class="panel mb-4" data-reveal>
+            <h2 class="panel-title">@g.Key</h2>
+            <div class="content-grid">
+                <div class="cg-head"></div>
+                <div class="cg-head"><img src="https://flagcdn.com/w20/vn.png" width="18" alt="" /> Tiếng Việt</div>
+                <div class="cg-head"><img src="https://flagcdn.com/w20/gb.png" width="18" alt="" /> English</div>
+                @foreach (var f in g)
+                {
+                    overrides.TryGetValue(f.Key, out var o);
+                    var edited = o != null;
+                    var inputId = "vi_" + f.Key.Replace('.', '_');
+                    <label class="cg-label" for="@inputId">
+                        @f.Label
+                        @if (edited)
+                        {
+                            <span class="chip chip-violet cg-badge">Đã sửa</span>
+                            <button type="button" class="cg-reset" data-reset-field title="Về chữ mặc định"><i class="fas fa-rotate-left"></i></button>
+                        }
+                    </label>
+                    @if (f.Multiline)
+                    {
+                        <textarea id="@inputId" name="vi[@f.Key]" class="form-control" rows="2" data-autosize data-copy-default placeholder="@f.DefaultVi">@o?.Vi</textarea>
+                    }
+                    else
+                    {
+                        <input id="@inputId" name="vi[@f.Key]" class="form-control" value="@o?.Vi" data-copy-default placeholder="@f.DefaultVi" />
+                    }
+                    @if (!f.Translatable)
+                    {
+                        <div class="cg-same">Dùng chung cho cả hai ngôn ngữ</div>
+                    }
+                    else if (f.Multiline)
+                    {
+                        <textarea name="en[@f.Key]" class="form-control" rows="2" data-autosize data-copy-default placeholder="@Model.DefaultEn(f)">@o?.En</textarea>
+                    }
+                    else
+                    {
+                        <input name="en[@f.Key]" class="form-control" value="@o?.En" data-copy-default placeholder="@Model.DefaultEn(f)" />
+                    }
+                }
+            </div>
+        </section>
+    }
+
+    <div class="save-bar">
+        <span class="text-muted small">Thay đổi hiện trên trang chủ ngay sau khi lưu.</span>
+        <button type="submit" class="btn-glow"><i class="fas fa-check"></i> Lưu nội dung</button>
+    </div>
+</form>

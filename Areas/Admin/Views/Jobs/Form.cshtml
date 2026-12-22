@@ -1,0 +1,100 @@
+@model Job
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Thêm vị trí" : Model.Title;
+    ViewData["Crumb"] = isNew ? "Việc làm" : "Việc làm · Chỉnh sửa";
+}
+
+@section Actions {
+    <a asp-action="Index" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Danh sách</a>
+}
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : (int?)Model.Id)" data-loading="Đang lưu..." data-dirty-guard>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel" data-reveal>
+                <h2 class="panel-title">Thông tin vị trí</h2>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control form-control-lg" placeholder="VD: Lập trình viên .NET" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Department" class="form-label"></label>
+                        <input asp-for="Department" class="form-control" placeholder="VD: IT" list="departments" />
+                        <span asp-validation-for="Department" class="field-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Location" class="form-label"></label>
+                        <input asp-for="Location" class="form-control" placeholder="VD: Hồ Chí Minh" list="locations" />
+                        <span asp-validation-for="Location" class="field-error"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="SalaryRange" class="form-label"></label>
+                        <input asp-for="SalaryRange" class="form-control" placeholder="VD: 15-25 triệu" />
+                        <span asp-validation-for="SalaryRange" class="field-error"></span>
+                    </div>
+                </div>
+                <datalist id="locations"><option value="Hồ Chí Minh"></option><option value="Hà Nội"></option><option value="Đà Nẵng"></option></datalist>
+                <datalist id="departments"><option value="IT"></option><option value="Design"></option><option value="Marketing"></option><option value="Kinh doanh"></option><option value="Nhân sự"></option></datalist>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="7" data-autosize placeholder="Mỗi ý một dòng..."></textarea>
+                    <span asp-validation-for="Description" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Requirements" class="form-label"></label>
+                    <textarea asp-for="Requirements" class="form-control" rows="6" data-autosize placeholder="Mỗi ý một dòng..."></textarea>
+                    <span asp-validation-for="Requirements" class="field-error"></span>
+                    <div class="form-hint">Xuống dòng sẽ được giữ nguyên khi hiển thị trên website.</div>
+                </div>
+            </section>
+
+            <section class="panel mt-4" data-reveal>
+                <h2 class="panel-title"><img src="https://flagcdn.com/w20/gb.png" width="18" alt="" class="me-2" style="border-radius:3px" />Bản tiếng Anh <span class="text-muted text-lowercase">(không bắt buộc)</span></h2>
+                <div class="form-hint mt-0 mb-3">Hiện khi khách chọn English. Ô nào để trống thì website dùng bản tiếng Việt. Phòng ban và địa điểm phổ biến được dịch tự động.</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label asp-for="TitleEn" class="form-label"></label>
+                        <input asp-for="TitleEn" class="form-control" placeholder="e.g. .NET Developer" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="SalaryRangeEn" class="form-label"></label>
+                        <input asp-for="SalaryRangeEn" class="form-control" placeholder="e.g. 15-25 million VND" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="DescriptionEn" class="form-label"></label>
+                    <textarea asp-for="DescriptionEn" class="form-control" rows="5" data-autosize placeholder="One point per line..."></textarea>
+                </div>
+                <div>
+                    <label asp-for="RequirementsEn" class="form-label"></label>
+                    <textarea asp-for="RequirementsEn" class="form-control" rows="4" data-autosize placeholder="One point per line..."></textarea>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="panel sticky-panel" data-reveal="right">
+                <h2 class="panel-title">Đăng tuyển</h2>
+                <div class="mb-3">
+                    <label asp-for="Deadline" class="form-label"></label>
+                    <input asp-for="Deadline" class="form-control" />
+                    <span asp-validation-for="Deadline" class="field-error"></span>
+                </div>
+                <label class="switch mb-4">
+                    <input asp-for="IsActive" type="checkbox" />
+                    <span class="switch-track"></span>
+                    <span>Hiển thị trên website</span>
+                </label>
+                <div class="form-hint mb-4">Vị trí chỉ hiện trên website khi đang bật và chưa quá hạn nộp.</div>
+                <button type="submit" class="btn-glow w-100"><i class="fas fa-check"></i> @(isNew ? "Thêm vị trí" : "Lưu thay đổi")</button>
+                @if (!isNew)
+                {
+                    <a asp-area="" asp-controller="Job" asp-action="Detail" asp-route-id="@Model.Id" target="_blank" class="btn-ghost w-100 mt-2"><i class="fas fa-eye"></i> Xem trên website</a>
+                }
+            </section>
+        </div>
+    </div>
+</form>

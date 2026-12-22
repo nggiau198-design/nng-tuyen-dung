@@ -1,0 +1,78 @@
+@model WorkTask
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Giao việc mới" : "Sửa công việc";
+    ViewData["Crumb"] = "Đội ngũ · Công việc";
+    var people = (List<AdminUser>)ViewBag.People;
+    var jobs = (List<Job>)ViewBag.Jobs;
+}
+
+@section Actions {
+    <a asp-action="@(isNew ? "Index" : "Detail")" asp-route-id="@(isNew ? null : (int?)Model.Id)" class="btn-ghost btn-sm-pill"><i class="fas fa-arrow-left"></i> Quay lại</a>
+}
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : (int?)Model.Id)" data-loading="Đang lưu..." data-dirty-guard>
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel" data-reveal>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control form-control-lg" placeholder="VD: Sàng lọc hồ sơ vị trí UI/UX Designer" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="6" data-autosize placeholder="Yêu cầu cụ thể, kết quả cần đạt..."></textarea>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="panel sticky-panel" data-reveal="right">
+                <div class="mb-3">
+                    <label asp-for="AssigneeId" class="form-label"></label>
+                    <select asp-for="AssigneeId" class="form-select">
+                        <option value="0">— Chọn người —</option>
+                        @foreach (var p in people)
+                        {
+                            <option value="@p.Id" selected="@(Model.AssigneeId == p.Id)">@p.DisplayName@(p.Role == Roles.Admin ? " (quản trị)" : "")@(string.IsNullOrEmpty(p.Department) ? "" : $" · {p.Department}")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="AssigneeId" class="field-error"></span>
+                    @if (!people.Any(p => p.Role == Roles.Staff))
+                    {
+                        <div class="form-hint">Chưa có nhân viên nào. <a asp-controller="Users" asp-action="Create">Tạo tài khoản nhân viên</a>.</div>
+                    }
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label asp-for="DueDate" class="form-label"></label>
+                        <input asp-for="DueDate" class="form-control" />
+                        <span asp-validation-for="DueDate" class="field-error"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="Priority" class="form-label"></label>
+                        <select asp-for="Priority" class="form-select">
+                            @foreach (var p in WorkPriority.All)
+                            {
+                                <option value="@p" selected="@(Model.Priority == p)">@WorkPriority.Label(p)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="JobId" class="form-label"></label>
+                    <select asp-for="JobId" class="form-select">
+                        <option value="">— Không —</option>
+                        @foreach (var j in jobs)
+                        {
+                            <option value="@j.Id" selected="@(Model.JobId == j.Id)">@j.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-hint mb-3"><i class="fas fa-chart-simple me-1"></i>Việc tính vào KPI của tháng có hạn hoàn thành. Ưu tiên cao hơn thì tính nhiều điểm hơn.</div>
+                <button type="submit" class="btn-glow w-100"><i class="fas fa-check"></i> @(isNew ? "Giao việc" : "Lưu thay đổi")</button>
+            </section>
+        </div>
+    </div>
+</form>

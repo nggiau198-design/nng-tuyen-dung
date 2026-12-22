@@ -1,0 +1,135 @@
+@model List<Faq>
+@{
+    ViewData["Title"] = "Hỏi đáp (chatbox)";
+    ViewData["Crumb"] = "Quản lý";
+    bool aiEnabled = ViewBag.AiEnabled;
+}
+
+@section Actions {
+    <a href="/" target="_blank" rel="noopener" class="btn-ghost btn-sm-pill"><i class="fas fa-comment-dots"></i> Thử chatbox</a>
+    <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-plus"></i> Thêm câu hỏi</a>
+}
+
+<section class="panel mb-4 d-flex flex-wrap align-items-center gap-3" data-reveal>
+    <span class="feat-icon @(aiEnabled ? "ic-violet" : "ic-cyan") m-0"><i class="fas @(aiEnabled ? "fa-wand-magic-sparkles" : "fa-list-check")"></i></span>
+    <div class="flex-grow-1" style="min-width:240px">
+        @if (aiEnabled)
+        {
+            <div class="cell-title">Chế độ AI đang bật <span class="chip chip-violet ms-1">@ViewBag.AiModel</span></div>
+            <div class="cell-sub">Claude trả lời dựa trên các câu hỏi dưới đây và danh sách việc làm đang tuyển. Nếu AI lỗi, chatbox tự trả lời bằng FAQ.</div>
+        }
+        else
+        {
+            <div class="cell-title">Chế độ FAQ (không dùng AI)</div>
+            <div class="cell-sub">Chatbox tìm câu hỏi khớp nhất theo từ khóa và tra cứu việc làm đang tuyển. Muốn trả lời bằng AI, cấu hình API key của Claude (<code>ANTHROPIC_API_KEY</code>) rồi khởi động lại web.</div>
+        }
+    </div>
+</section>
+
+@{
+    var unanswered = (List<ChatQuestion>)ViewBag.Unanswered;
+}
+<section class="panel p-0 mb-4" id="unanswered" data-reveal>
+    <div class="panel-head">
+        <h2><i class="fas fa-circle-question me-2" style="color:var(--amber-soft)"></i>Khách hỏi mà chatbox chưa trả lời được</h2>
+        <span class="text-muted small">@unanswered.Count câu</span>
+    </div>
+    @if (unanswered.Count == 0)
+    {
+        <div class="p-4 text-muted small"><i class="fas fa-check me-1" style="color:var(--green-soft)"></i>Chưa có câu nào. Khi khách hỏi điều chatbox không hiểu, câu đó sẽ hiện ở đây để bạn thêm câu trả lời.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Câu khách hỏi</th><th class="text-center">Số lần</th><th>Lần gần nhất</th><th class="text-end">Thao tác</th></tr></thead>
+                <tbody>
+                    @foreach (var uq in unanswered)
+                    {
+                        <tr>
+                            <td>
+                                <span class="cell-title">@uq.Text</span>
+                                @if (uq.Lang == "en") { <span class="chip ms-1" style="font-size:.7rem">EN</span> }
+                            </td>
+                            <td class="text-center"><span class="count-pill">@uq.Count</span></td>
+                            <td class="text-nowrap">@uq.LastAskedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Create" asp-route-fromQuestion="@uq.Id" class="btn-glow btn-sm-pill"><i class="fas fa-plus"></i> Tạo câu trả lời</a>
+                                <form method="post" asp-action="DismissQuestion" asp-route-id="@uq.Id" class="d-inline">
+                                    <button type="submit" class="icon-btn" title="Bỏ qua"><i class="fas fa-eye-slash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="panel p-0" data-reveal>
+    <div class="panel-head">
+        <form method="get" class="search-mini">
+            <i class="fas fa-magnifying-glass"></i>
+            <input name="q" value="@ViewBag.Query" class="form-control" placeholder="Tìm câu hỏi, câu trả lời, từ khóa..." />
+        </form>
+        <span class="text-muted small">@Model.Count câu hỏi</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state py-5">
+            <div class="empty-icon ic-violet"><i class="fas fa-comments"></i></div>
+            <h5>Chưa có câu hỏi nào</h5>
+            <p>Thêm câu hỏi thường gặp để chatbox trả lời khách.</p>
+            <a asp-action="Create" class="btn-glow btn-sm-pill"><i class="fas fa-plus"></i> Thêm câu hỏi</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width:60px">#</th>
+                        <th>Câu hỏi</th>
+                        <th>Từ khóa</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td class="text-muted">@f.SortOrder</td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@f.Id" class="cell-title">@f.Question</a>
+                                <div class="cell-sub text-truncate" style="max-width:460px">@f.Answer</div>
+                                @if (string.IsNullOrWhiteSpace(f.QuestionEn))
+                                {
+                                    <span class="chip chip-amber mt-1" style="font-size:.72rem">Chưa có bản tiếng Anh</span>
+                                }
+                            </td>
+                            <td class="cell-sub" style="max-width:260px">@f.Keywords</td>
+                            <td>
+                                <form method="post" asp-action="ToggleActive" asp-route-id="@f.Id">
+                                    <button type="submit" class="switch switch-btn" title="@(f.IsActive ? "Bấm để tắt" : "Bấm để bật")">
+                                        <span class="switch-track @(f.IsActive ? "on" : "")"></span>
+                                        <span>@(f.IsActive ? "Đang dùng" : "Đã tắt")</span>
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@f.Id" class="icon-btn" title="Sửa"><i class="fas fa-pen"></i></a>
+                                <form method="post" asp-action="Delete" asp-route-id="@f.Id" class="d-inline" data-confirm="Xóa câu hỏi &quot;@f.Question&quot;?">
+                                    <button type="submit" class="icon-btn danger" title="Xóa"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

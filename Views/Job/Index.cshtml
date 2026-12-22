@@ -1,0 +1,101 @@
+@model List<WebApplication1.Models.Job>
+@{
+    ViewData["Title"] = L["Việc làm"].Value;
+    var keyword = Context.Request.Query["keyword"].ToString();
+    var location = Context.Request.Query["location"].ToString();
+    // Values are what's stored in the database; the label is translated
+    var locations = new[] { "Hồ Chí Minh", "Hà Nội", "Đà Nẵng" };
+    var isFiltered = !string.IsNullOrEmpty(keyword) || !string.IsNullOrEmpty(location);
+}
+
+<div class="container">
+    <header class="page-head" data-stagger>
+        <p class="eyebrow" data-reveal>@L["Tuyển dụng"]</p>
+        <h1 data-reveal>@L["Cơ hội"] <span class="text-grad">@L["nghề nghiệp"]</span></h1>
+        <p data-reveal>@L["Tìm vị trí phù hợp với bạn và bắt đầu hành trình mới cùng NNG."]</p>
+    </header>
+
+    <form method="get" class="glass search-bar mb-4" data-reveal>
+        <div class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-icon">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input name="keyword" value="@keyword" class="form-control" placeholder="@L["Tìm vị trí, ví dụ: Developer..."]" aria-label="@L["Từ khóa"]" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="input-icon">
+                    <i class="fas fa-location-dot"></i>
+                    <select name="location" class="form-select" aria-label="@L["Địa điểm"]">
+                        <option value="">@L["Tất cả địa điểm"]</option>
+                        @foreach (var loc in locations)
+                        {
+                            <option value="@loc" selected="@(loc == location)">@L[loc]</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button class="btn-glow w-100" type="submit"><i class="fas fa-magnifying-glass"></i> @L["Tìm kiếm"]</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="d-flex justify-content-between align-items-center mb-3" data-reveal>
+        <span class="result-count">
+            <strong class="text-white">@Model.Count</strong> @L["vị trí đang tuyển"]
+        </span>
+        @if (isFiltered)
+        {
+            <a asp-action="Index" class="small"><i class="fas fa-xmark me-1"></i>@L["Xóa bộ lọc"]</a>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="glass empty-state" data-reveal="zoom">
+            <div class="empty-icon ic-violet"><i class="fas fa-briefcase"></i></div>
+            <h5>@L["Không tìm thấy vị trí phù hợp"]</h5>
+            <p>@L["Hãy thử từ khóa khác hoặc chọn tất cả địa điểm."]</p>
+            <a asp-action="Index" class="btn-ghost btn-sm-pill">@L["Xem tất cả việc làm"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3" data-stagger>
+            @foreach (var job in Model)
+            {
+                var daysLeft = (job.Deadline.Date - DateTime.Today).Days;
+                var title = Lang.Pick(job.Title, job.TitleEn);
+                var firstChar = title.FirstOrDefault(char.IsLetterOrDigit); // ".NET Developer" → "N"
+                var initial = firstChar == default ? "?" : char.ToUpper(firstChar).ToString();
+                <div data-reveal>
+                    <a asp-action="Detail" asp-route-id="@job.Id" class="glass glass-hover spotlight job-card">
+                        <div class="job-avatar">@initial</div>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="job-title">@title</div>
+                            <div class="job-meta">
+                                <span class="chip chip-violet"><i class="fas fa-layer-group"></i>@L[job.Department]</span>
+                                <span class="chip"><i class="fas fa-location-dot"></i>@L[job.Location]</span>
+                                <span class="chip chip-green"><i class="fas fa-money-bill-wave"></i>@Lang.Pick(job.SalaryRange, job.SalaryRangeEn)</span>
+                            </div>
+                        </div>
+                        <div class="job-side">
+                            <div class="deadline">
+                                @if (daysLeft <= 7)
+                                {
+                                    <span class="chip chip-amber"><i class="fas fa-fire"></i>@(daysLeft == 0 ? L["Hết hạn hôm nay"] : L["Còn {0} ngày", daysLeft])</span>
+                                }
+                                else
+                                {
+                                    <span><i class="far fa-clock me-1"></i>@L["Hạn:"] @Lang.Date(job.Deadline)</span>
+                                }
+                            </div>
+                            <span class="job-arrow"><i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>

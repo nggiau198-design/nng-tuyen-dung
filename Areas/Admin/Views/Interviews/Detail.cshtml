@@ -1,0 +1,213 @@
+@model Interview
+@inject WebApplication1.Services.UploadStorage Storage
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var app = Model.Application!;
+    var rounds = (List<Interview>)ViewBag.Rounds;
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    ViewData["Title"] = $"Phỏng vấn {app.FullName}";
+    ViewData["Crumb"] = isAdmin ? "Quản lý · Lịch phỏng vấn" : "Lịch phỏng vấn của tôi";
+    var hasCv = Storage.ResolveCv(app.CvFilePath) != null;
+    var isUrl = Uri.TryCreate(Model.Location, UriKind.Absolute, out var locUri) && locUri.Scheme is "http" or "https";
+    var canRecord = Model.Status != InterviewStatus.Cancelled;
+    var statusCls = Model.Status switch
+    {
+        InterviewStatus.Done => InterviewResult.Chip(Model.Result) is { Length: > 0 } c ? c : "chip-green",
+        InterviewStatus.NoShow => "chip-pink",
+        InterviewStatus.Cancelled => "",
+        _ => Model.NeedsResult ? "chip-amber" : "chip-violet",
+    };
+}
+
+@section Actions {
+    <a asp-action="Index" asp-route-date="@Model.StartAt.ToString("yyyy-MM-dd")" class="btn-ghost btn-sm-pill"><i class="fas fa-calendar-days"></i> Lịch</a>
+    @if (isAdmin)
+    {
+        @if (Model.Status == InterviewStatus.Scheduled)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-ghost btn-sm-pill"><i class="fas fa-pen"></i> Sửa / dời lịch</a>
+        }
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="d-inline" data-confirm="Xóa hẳn lịch phỏng vấn này? Nhận xét đã ghi cũng bị xóa.">
+            <button type="submit" class="btn-ghost btn-sm-pill"><i class="fas fa-trash"></i> Xóa</button>
+        </form>
+    }
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="panel mb-4 iv-hero" data-reveal>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="chip @statusCls">@InterviewStatus.Label(Model.Status)@(Model.Result != null ? ": " + InterviewResult.Label(Model.Result) : "")</span>
+                @if (Model.NeedsResult)
+                {
+                    <span class="chip chip-amber"><i class="fas fa-clipboard-check"></i>Chưa ghi kết quả</span>
+                }
+                <span class="chip">Vòng @Model.Round</span>
+                <span class="chip"><i class="fas @InterviewMode.Icon(Model.Mode)"></i>@InterviewMode.Label(Model.Mode)</span>
+            </div>
+
+            <div class="iv-when">
+                <div class="iv-cal-icon">
+                    <small>Tháng @Model.StartAt.Month</small>
+                    <strong>@Model.StartAt.ToString("dd")</strong>
+                </div>
+                <div class="min-w-0">
+                    <div class="iv-time">@Model.StartAt.ToString("HH:mm")–@Model.EndAt.ToString("HH:mm") <span>(@Model.DurationMinutes phút)</span></div>
+                    <div class="text-capitalize cell-sub">@Model.StartAt.ToString("dddd, dd/MM/yyyy", vi)</div>
+                </div>
+            </div>
+
+            <dl class="task-facts mt-4">
+                <dt>Địa điểm</dt>
+                <dd>
+                    @if (isUrl)
+                    {
+                        <a href="@Model.Location" target="_blank" rel="noopener" class="text-break"><i class="fas fa-video me-1"></i>@Model.Location</a>
+                    }
+                    else
+                    {
+                        @(string.IsNullOrWhiteSpace(Model.Location) ? "—" : Model.Location)
+                    }
+                </dd>
+                <dt>Người phỏng vấn</dt><dd>@(Model.Interviewer?.DisplayName ?? "Chưa phân công")</dd>
+                <dt>Người đặt lịch</dt><dd>@Model.CreatedBy?.DisplayName · @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+            @if (!string.IsNullOrWhiteSpace(Model.Note))
+            {
+                <div class="iv-note mt-3"><i class="far fa-note-sticky"></i><p class="m-0">@Model.Note</p></div>
+            }
+        </section>
+
+        @if (Model.Status == InterviewStatus.Cancelled)
+        {
+            <section class="panel mb-4 text-center" data-reveal>
+                <p class="mb-3 text-muted"><i class="fas fa-ban me-1"></i>Lịch phỏng vấn này đã bị hủy.</p>
+                @if (isAdmin)
+                {
+                    <form method="post" asp-action="SetStatus" asp-route-id="@Model.Id" class="d-inline">
+                        <input type="hidden" name="status" value="@InterviewStatus.Scheduled" />
+                        <button class="btn-ghost btn-sm-pill"><i class="fas fa-rotate-left"></i> Khôi phục lịch</button>
+                    </form>
+                }
+            </section>
+        }
+        else if (canRecord)
+        {
+            <section class="panel mb-4" id="result" data-reveal>
+                <h2 class="panel-title">Kết quả phỏng vấn</h2>
+                @if (Model.Status == InterviewStatus.Scheduled && !Model.NeedsResult && Model.StartAt > DateTime.Now)
+                {
+                    <p class="form-hint mt-0 mb-3"><i class="fas fa-circle-info me-1"></i>Buổi phỏng vấn chưa diễn ra. Bạn vẫn có thể ghi kết quả sớm nếu cần.</p>
+                }
+                <form method="post" asp-action="Record" asp-route-id="@Model.Id" data-loading="Đang lưu...">
+                    <div class="seg seg-3 mb-3" role="radiogroup" aria-label="Kết quả">
+                        @foreach (var r in InterviewResult.All)
+                        {
+                            var icon = r switch { InterviewResult.Pass => "fa-circle-check", InterviewResult.Fail => "fa-circle-xmark", _ => "fa-circle-pause" };
+                            <label class="seg-opt res-@r.ToLower()"><input type="radio" name="result" value="@r" checked="@(Model.Result == r)" /><span><i class="fas @icon"></i>@InterviewResult.Label(r)</span></label>
+                        }
+                    </div>
+                    <textarea name="feedback" class="form-control mb-3" rows="4" data-autosize maxlength="4000" placeholder="Nhận xét: kỹ năng chuyên môn, giao tiếp, thái độ, mức lương mong muốn...">@Model.Feedback</textarea>
+                    @if (isAdmin)
+                    {
+                        <label class="switch mb-3">
+                            <input type="checkbox" name="updateApplication" value="true" checked />
+                            <span class="switch-track"></span>
+                            <span>Cập nhật trạng thái hồ sơ theo kết quả (Đạt / Không đạt)</span>
+                        </label>
+                    }
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="outcome" value="@InterviewStatus.Done" class="btn-glow btn-sm-pill"><i class="fas fa-check"></i> Lưu kết quả</button>
+                        @if (Model.Status != InterviewStatus.NoShow)
+                        {
+                            <button type="submit" name="outcome" value="@InterviewStatus.NoShow" class="btn-ghost btn-sm-pill" formnovalidate><i class="fas fa-user-slash"></i> Ứng viên vắng mặt</button>
+                        }
+                    </div>
+                </form>
+            </section>
+        }
+
+        @if (rounds.Count > 1)
+        {
+            <section class="panel" data-reveal>
+                <h2 class="panel-title">Các vòng phỏng vấn của ứng viên</h2>
+                <ol class="timeline">
+                    @foreach (var r in rounds)
+                    {
+                        var current = r.Id == Model.Id;
+                        <li class="tl-event @(current ? "is-current" : "")">
+                            <i class="fas @(r.Status == InterviewStatus.Done ? "fa-circle-check" : r.Status == InterviewStatus.Cancelled ? "fa-ban" : "fa-calendar")"></i>
+                            <span>
+                                @if (current)
+                                {
+                                    <strong>Vòng @r.Round (đang xem)</strong>
+                                }
+                                else
+                                {
+                                    <a asp-action="Detail" asp-route-id="@r.Id"><strong>Vòng @r.Round</strong></a>
+                                }
+                                · @InterviewStatus.Label(r.Status)@(r.Result != null ? ": " + InterviewResult.Label(r.Result) : "")
+                                @if (r.Interviewer != null) { <span class="text-muted"> · @r.Interviewer.DisplayName</span> }
+                            </span>
+                            <time>@r.StartAt.ToString("HH:mm dd/MM/yyyy")</time>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <section class="panel sticky-panel" data-reveal="right">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="mini-avatar lg">@app.FullName.Substring(0, 1).ToUpper()</span>
+                <div class="min-w-0">
+                    <div class="cell-title text-truncate">@app.FullName</div>
+                    <div class="cell-sub text-truncate">@(app.Job?.Title ?? "—")</div>
+                </div>
+            </div>
+            <dl class="task-facts mb-3">
+                <dt>Email</dt><dd class="text-break"><a href="mailto:@app.Email">@app.Email</a></dd>
+                @if (!string.IsNullOrEmpty(app.Phone))
+                {
+                    <dt>Điện thoại</dt><dd><a href="tel:@app.Phone">@app.Phone</a></dd>
+                }
+                <dt>Ngày nộp</dt><dd>@app.AppliedAt.ToString("dd/MM/yyyy")</dd>
+                <dt>Hồ sơ</dt><dd><span class="chip status-chip" data-status="@app.Status">@app.Status</span></dd>
+                @if (app.Rating > 0)
+                {
+                    <dt>Đánh giá</dt><dd class="stars-static">@for (var s = 1; s <= 5; s++) { <i class="fas fa-star @(s <= app.Rating ? "on" : "")"></i> }</dd>
+                }
+            </dl>
+            @if (isAdmin && !string.IsNullOrWhiteSpace(app.Note))
+            {
+                <div class="iv-note mb-3"><i class="far fa-note-sticky"></i><p class="m-0">@app.Note</p></div>
+            }
+            <div class="d-grid gap-2">
+                @if (hasCv)
+                {
+                    <a asp-action="Cv" asp-route-id="@Model.Id" class="btn-ghost btn-sm-pill justify-content-center"><i class="fas fa-download"></i> Tải CV</a>
+                }
+                @if (isAdmin)
+                {
+                    <a asp-action="Create" asp-route-applicationId="@app.Id" class="btn-ghost btn-sm-pill justify-content-center"><i class="fas fa-calendar-plus"></i> Đặt vòng tiếp theo</a>
+                    <a asp-controller="Applications" asp-action="Index" asp-route-q="@app.Email" class="btn-ghost btn-sm-pill justify-content-center"><i class="fas fa-file-lines"></i> Xem trong danh sách hồ sơ</a>
+                    @if (Model.Status == InterviewStatus.Scheduled)
+                    {
+                        <form method="post" asp-action="SetStatus" asp-route-id="@Model.Id" data-confirm="Hủy lịch phỏng vấn với @app.FullName?" data-confirm-ok="Hủy lịch">
+                            <input type="hidden" name="status" value="@InterviewStatus.Cancelled" />
+                            <button class="btn-ghost btn-sm-pill w-100 justify-content-center"><i class="fas fa-ban"></i> Hủy lịch</button>
+                        </form>
+                    }
+                    else if (Model.Status is InterviewStatus.Done or InterviewStatus.NoShow)
+                    {
+                        <form method="post" asp-action="SetStatus" asp-route-id="@Model.Id" data-confirm="Mở lại lịch này? Kết quả đã chọn sẽ bị bỏ (nhận xét vẫn giữ)." data-confirm-ok="Mở lại">
+                            <input type="hidden" name="status" value="@InterviewStatus.Scheduled" />
+                            <button class="btn-ghost btn-sm-pill w-100 justify-content-center"><i class="fas fa-rotate-left"></i> Mở lại lịch</button>
+                        </form>
+                    }
+                }
+            </div>
+        </section>
+    </div>
+</div>

@@ -1,0 +1,190 @@
+@model List<HomeSlide>
+@inject SiteContentService Content
+@{
+    ViewData["Title"] = L["Trang chủ"].Value;
+    // Five figures shared by the hero tiles (first four) and the stats band
+    var stats = Enumerable.Range(1, 5).Select(i => (Value: Content[$"stat{i}.value"], Label: Content[$"stat{i}.label"])).ToArray();
+    var tileIcons = new[] { ("fa-users", "--violet-soft"), ("fa-trophy", "--amber-soft"), ("fa-diagram-project", "--cyan-soft"), ("fa-location-dot", "--pink-soft") };
+    var features = new[] { ("ic-violet", "fa-sack-dollar"), ("ic-pink", "fa-heart-pulse"), ("ic-cyan", "fa-chart-line") };
+}
+
+<!-- HERO -->
+<section class="hero container">
+    <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7" data-stagger>
+            <div class="eyebrow eyebrow-pill" data-reveal><span class="dot"></span> @Content["hero.eyebrow"]</div>
+            <h1 class="hero-title split-lines">
+                <span class="line"><span>@Content["hero.line1"]</span></span>
+                <span class="line" style="--l:1"><span class="text-grad">@Content["hero.line2"]</span></span>
+                <span class="line" style="--l:2"><span>@Content["hero.line3"]</span></span>
+            </h1>
+            <p class="hero-sub" data-reveal>@Content["hero.sub"]</p>
+            <div class="hero-actions" data-reveal>
+                <a asp-controller="Job" asp-action="Index" class="btn-glow">@L["Xem việc làm"] <i class="fas fa-arrow-right"></i></a>
+                <a asp-controller="News" asp-action="Index" class="btn-ghost">@L["Tin tức"]</a>
+            </div>
+        </div>
+        <div class="col-lg-5 d-none d-md-flex justify-content-lg-end justify-content-center">
+            <div class="hero-stats float-y" data-stagger>
+                @for (var i = 0; i < 4; i++)
+                {
+                    var n = SiteContentService.SplitNumber(stats[i].Value);
+                    <div class="glass glass-hover spotlight stat-tile" data-reveal="zoom">
+                        <i class="fas @tileIcons[i].Item1" style="color:var(@tileIcons[i].Item2)"></i>
+                        @if (n is { } num)
+                        {
+                            <div class="stat-num" data-count="@num.Number" data-suffix="@num.Suffix">@stats[i].Value</div>
+                        }
+                        else
+                        {
+                            <div class="stat-num">@stats[i].Value</div>
+                        }
+                        <div class="stat-lbl">@stats[i].Label</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SHOWCASE SLIDER -->
+@if (Model.Count > 0)
+{
+    <section class="container mb-5 pb-4">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4" data-reveal>
+            <div>
+                <p class="eyebrow">@L["Cuộc sống tại NNG"]</p>
+                <h2 class="sec-title m-0">@L["Nơi ý tưởng thành hình"]</h2>
+            </div>
+            @if (Model.Count > 1)
+            {
+                <div class="slider-arrows">
+                    <button type="button" class="slider-arrow" data-slider-prev aria-label="@L["Ảnh trước"]"><i class="fas fa-arrow-left"></i></button>
+                    <button type="button" class="slider-arrow" data-slider-next aria-label="@L["Ảnh tiếp theo"]"><i class="fas fa-arrow-right"></i></button>
+                </div>
+            }
+        </div>
+
+        <div class="showcase" data-slider data-interval="6000" data-parallax="0.06" data-reveal="image"
+             tabindex="0" role="region" aria-roledescription="carousel" aria-label="@L["Cuộc sống tại NNG"]">
+            <div class="slides" data-parallax-target>
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    var s = Model[i];
+                    var title = Lang.Pick(s.Title, s.TitleEn);
+                    <figure class="slide @(i == 0 ? "is-active" : "")" aria-hidden="@(i == 0 ? "false" : "true")">
+                        <div class="slide-media">
+                            <img src="@Url.Content("~" + s.ImageUrl)" alt="@title" loading="@(i == 0 ? "eager" : "lazy")" decoding="async" draggable="false" />
+                        </div>
+                        <figcaption class="slide-caption">
+                            <span class="line"><span class="chip chip-violet">@Lang.Pick(s.Tag, s.TagEn)</span></span>
+                            <span class="line"><span class="slide-title">@title</span></span>
+                            @if (!string.IsNullOrWhiteSpace(s.Description))
+                            {
+                                <span class="line"><span class="slide-desc">@Lang.Pick(s.Description, s.DescriptionEn)</span></span>
+                            }
+                        </figcaption>
+                    </figure>
+                }
+            </div>
+
+            @if (Model.Count > 1)
+            {
+                <div class="slider-ui">
+                    <div class="slider-count"><span class="cur">01</span><span class="sep">/</span>@Model.Count.ToString("00")</div>
+                    <div class="slider-bars">
+                        @for (var i = 0; i < Model.Count; i++)
+                        {
+                            <button type="button" class="slider-bar @(i == 0 ? "is-active" : "")" data-slide-to="@i" aria-label="@L["Ảnh {0}", i + 1]"><span></span></button>
+                        }
+                    </div>
+                </div>
+                <div class="slider-cursor" aria-hidden="true"><i class="fas fa-arrow-right"></i></div>
+            }
+        </div>
+    </section>
+}
+
+<!-- FEATURE CARDS -->
+<section class="container mb-5 pb-4">
+    <div class="text-center mb-5" data-reveal>
+        <p class="eyebrow">@L["Tại sao chọn chúng tôi"]</p>
+        <h2 class="sec-title">@L["Môi trường làm việc lý tưởng"]</h2>
+    </div>
+    <div class="row g-4" data-stagger>
+        @for (var i = 0; i < features.Length; i++)
+        {
+            <div class="col-md-4" data-reveal>
+                <div class="glass glass-hover spotlight p-4 h-100">
+                    <div class="feat-icon @features[i].Item1"><i class="fas @features[i].Item2"></i></div>
+                    <div class="feat-title">@Content[$"feat{i + 1}.title"]</div>
+                    <p class="feat-desc">@Content[$"feat{i + 1}.desc"]</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- STATS BAND -->
+<section class="container mb-5 pb-4">
+    <div class="glass stats-band" data-reveal>
+        <div class="row row-cols-2 row-cols-md-5 g-4 g-md-0">
+            @for (var i = 0; i < stats.Length; i++)
+            {
+                var n = SiteContentService.SplitNumber(stats[i].Value);
+                <div class="big-stat @(i == stats.Length - 1 ? "col-12 col-md" : "")">
+                    @if (n is { } num)
+                    {
+                        <div class="big-num text-grad" data-count="@num.Number" data-suffix="@num.Suffix">@stats[i].Value</div>
+                    }
+                    else
+                    {
+                        <div class="big-num text-grad">@stats[i].Value</div>
+                    }
+                    <div class="big-lbl">@stats[i].Label</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- WHY US + PROCESS -->
+<section class="container mb-5 pb-4">
+    <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-6" data-stagger>
+            <p class="eyebrow" data-reveal>@L["Lý do gia nhập"]</p>
+            <h2 class="sec-title mb-4" data-reveal>@L["Hơn cả"]<br>@L["một công việc"]</h2>
+            @for (var i = 1; i <= 5; i++)
+            {
+                <div class="check-row" data-reveal="left"><div class="check-dot"><i class="fas fa-check"></i></div><span class="check-text">@Content[$"reason{i}"]</span></div>
+            }
+            <div class="mt-4" data-reveal>
+                <a asp-controller="Job" asp-action="Index" class="btn-glow">@L["Ứng tuyển ngay"] <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-lg-6" data-reveal="right">
+            <div class="glass spotlight steps">
+                <p class="eyebrow mb-4">@L["Quy trình ứng tuyển"]</p>
+                @for (var i = 1; i <= 4; i++)
+                {
+                    <div class="step">
+                        <div class="step-num">@i</div>
+                        <div><h6>@Content[$"step{i}.title"]</h6><p>@Content[$"step{i}.desc"]</p></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="container">
+    <div class="glass spotlight cta-glass" data-reveal="zoom">
+        <h2 class="cta-title">@Content["cta.title"]</h2>
+        <p class="cta-sub">@Content["cta.sub"]</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a asp-controller="Job" asp-action="Index" class="btn-glow">@L["Xem tất cả việc làm"] <i class="fas fa-arrow-right"></i></a>
+            <a asp-controller="News" asp-action="Index" class="btn-ghost">@L["Tin tức công ty"]</a>
+        </div>
+    </div>
+</section>

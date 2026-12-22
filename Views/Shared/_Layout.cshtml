@@ -1,0 +1,149 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isEn = System.Globalization.CultureInfo.CurrentUICulture.Name == "en";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var cfg = Context.RequestServices.GetService<IConfiguration>()!;
+}
+<!DOCTYPE html>
+<html lang="@(isEn ? "en" : "vi")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — @L["Công ty NNG"]</title>
+    <partial name="_ThemeHead" />
+    <script>
+        // Mark pages reached through a cross-document view transition (see site.css)
+        addEventListener('pagereveal', e => document.documentElement.classList.toggle('via-vt', !!e.viewTransition));
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <div class="aurora" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grain"></div>
+    </div>
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <nav class="site-nav navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">N</span>
+                @L["Công ty NNG"]
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+                    aria-controls="nav" aria-expanded="false" aria-label="@L["Mở menu"]">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav ms-auto gap-lg-1">
+                    <li class="nav-item"><a class="nav-link @(controller == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">@L["Giới thiệu"]</a></li>
+                    <li class="nav-item"><a class="nav-link @(controller == "Job" ? "active" : "")" asp-controller="Job" asp-action="Index">@L["Việc làm"]</a></li>
+                    <li class="nav-item"><a class="nav-link @(controller == "News" ? "active" : "")" asp-controller="News" asp-action="Index">@L["Tin tức"]</a></li>
+                </ul>
+
+                <div class="dropdown lang-switch ms-lg-3">
+                    <button class="lang-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        @if (isEn)
+                        {
+                            <img src="https://flagcdn.com/w20/gb.png" width="20" alt="" /> <span>English</span>
+                        }
+                        else
+                        {
+                            <img src="https://flagcdn.com/w20/vn.png" width="20" alt="" /> <span>Tiếng Việt</span>
+                        }
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" style="min-width:180px">
+                        <li>
+                            <form asp-controller="Language" asp-action="Set" method="post">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <input type="hidden" name="culture" value="vi" />
+                                <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 @(!isEn ? "is-current" : "")">
+                                    <img src="https://flagcdn.com/w20/vn.png" width="20" alt="" />
+                                    Tiếng Việt
+                                </button>
+                            </form>
+                        </li>
+                        <li>
+                            <form asp-controller="Language" asp-action="Set" method="post">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <input type="hidden" name="culture" value="en" />
+                                <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 @(isEn ? "is-current" : "")">
+                                    <img src="https://flagcdn.com/w20/gb.png" width="20" alt="" />
+                                    English
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-theme ms-lg-2">
+                    <partial name="_ThemeControls" model="@("down")" />
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <partial name="_Toasts" />
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-5">
+                    <a class="brand mb-3" asp-controller="Home" asp-action="Index">
+                        <span class="brand-mark">N</span>
+                        @L["Công ty NNG"]
+                    </a>
+                    <p class="mb-4" style="max-width:360px">@L["Môi trường làm việc năng động, chính sách đãi ngộ hấp dẫn và lộ trình thăng tiến rõ ràng."]</p>
+                    <div class="social">
+                        <a class="s-fb" href="@cfg["SocialLinks:Facebook"]" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a class="s-in" href="@cfg["SocialLinks:LinkedIn"]" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a class="s-zl" href="@cfg["SocialLinks:Zalo"]" target="_blank" rel="noopener" aria-label="Zalo" title="Zalo">Z</a>
+                        <a class="s-yt" href="@cfg["SocialLinks:YouTube"]" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <h6>@L["Khám phá"]</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">@L["Giới thiệu"]</a></li>
+                        <li><a asp-controller="Job" asp-action="Index">@L["Việc làm"]</a></li>
+                        <li><a asp-controller="News" asp-action="Index">@L["Tin tức"]</a></li>
+                    </ul>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <h6>@L["Liên hệ tuyển dụng"]</h6>
+                    <ul class="footer-links footer-contact">
+                        <li><a href="mailto:tuyendung@congty.vn"><i class="fas fa-envelope"></i>tuyendung@congty.vn</a></li>
+                        <li><a href="tel:02899999999"><i class="fas fa-phone"></i>028 9999 9999</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+                <span>© @DateTime.Now.Year @L["Công ty NNG"]. @L["Bảo lưu mọi quyền."]</span>
+                <span>@L["Làm với"] <i class="fas fa-heart" style="color:var(--pink-soft)"></i> @L["tại Việt Nam"]</span>
+            </div>
+        </div>
+    </footer>
+
+    <button type="button" class="to-top" aria-label="@L["Lên đầu trang"]"><i class="fas fa-arrow-up"></i></button>
+
+    <partial name="_ChatWidget" />
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
